@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	--radius: 16px;
+}
+
+body {
+	color: #0f172a; /* slate-900 */
+	background: #f7faf9; /* sutil tono verdoso claro */
+}
+
+.blur-overlay {
+	backdrop-filter: blur(6px);
+}
+
+

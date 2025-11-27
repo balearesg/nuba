@@ -1,0 +1,48 @@
+{
+	"hosting": [
+		{
+			"target": "deploy/web-dev",
+			"public": "web",
+			"ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+			"rewrites": [
+				{
+					"source": "**",
+					"destination": "/index.html"
+				}
+			],
+			"headers": [
+				{
+					"source": "**/*.@(js|css)",
+					"headers": [
+						{
+							"key": "Cache-Control",
+							"value": "max-age=31536000"
+						}
+					]
+				}
+			]
+		},
+		{
+			"target": "deploy/web-qa",
+			"public": "web",
+			"ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+			"rewrites": [
+				{
+					"source": "**",
+					"destination": "/index.html"
+				}
+			],
+			"headers": [
+				{
+					"source": "**/*.@(js|css)",
+					"headers": [
+						{
+							"key": "Cache-Control",
+							"value": "max-age=31536000"
+						}
+					]
+				}
+			]
+		}
+	]
+}

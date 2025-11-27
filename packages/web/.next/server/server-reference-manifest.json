@@ -1,0 +1,46 @@
+{
+  "node": {
+    "2d9655dae8a2583990f219ac6a51394a9becc2af": {
+      "workers": {
+        "app/(auth)/auth/page": "(action-browser)/./node_modules/.pnpm/next@14.2.5_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CGabo%5C%5CDocuments%5C%5Cworkspace%5C%5Cbaleares%5C%5Ccustomers%5C%5Cnuba%5C%5Cpackages%5C%5Cweb%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%22logoutAction%22%2C%22registerAction%22%2C%22recoverAction%22%2C%22loginAction%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/(auth)/auth/page": "action-browser"
+      }
+    },
+    "7749516f4bee7a9b83c6a8428f86957a1ed9f31d": {
+      "workers": {
+        "app/(auth)/auth/page": "(action-browser)/./node_modules/.pnpm/next@14.2.5_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CGabo%5C%5CDocuments%5C%5Cworkspace%5C%5Cbaleares%5C%5Ccustomers%5C%5Cnuba%5C%5Cpackages%5C%5Cweb%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%22logoutAction%22%2C%22registerAction%22%2C%22recoverAction%22%2C%22loginAction%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/(auth)/auth/page": "action-browser"
+      }
+    },
+    "dc12573ef12766e9e7472a6be973fc39e9b5c6fc": {
+      "workers": {
+        "app/(auth)/auth/page": "(action-browser)/./node_modules/.pnpm/next@14.2.5_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CGabo%5C%5CDocuments%5C%5Cworkspace%5C%5Cbaleares%5C%5Ccustomers%5C%5Cnuba%5C%5Cpackages%5C%5Cweb%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%22logoutAction%22%2C%22registerAction%22%2C%22recoverAction%22%2C%22loginAction%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/(auth)/auth/page": "action-browser"
+      }
+    },
+    "ea383aebcf931482c7ed9bd3b1c9cdb0d6d22b3e": {
+      "workers": {
+        "app/(auth)/auth/page": "(action-browser)/./node_modules/.pnpm/next@14.2.5_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CGabo%5C%5CDocuments%5C%5Cworkspace%5C%5Cbaleares%5C%5Ccustomers%5C%5Cnuba%5C%5Cpackages%5C%5Cweb%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%22logoutAction%22%2C%22registerAction%22%2C%22recoverAction%22%2C%22loginAction%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/(auth)/auth/page": "action-browser"
+      }
+    },
+    "63eaf7c5cfe341f37688e20592f26121fa788044": {
+      "workers": {
+        "app/(app)/dashboard/page": "(rsc)/./node_modules/.pnpm/next@14.2.5_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CGabo%5C%5CDocuments%5C%5Cworkspace%5C%5Cbaleares%5C%5Ccustomers%5C%5Cnuba%5C%5Cpackages%5C%5Cweb%5C%5Capp%5C%5Cactions%5C%5Cbooks.ts%22%2C%5B%22activateCodeAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/(app)/dashboard/page": "rsc"
+      }
+    }
+  },
+  "edge": {},
+  "encryptionKey": "CEnoYqImZjvG7ZRJ5TkcVHr0NiCQqkeSaK91HKRdYRU="
+}
