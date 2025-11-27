@@ -1,0 +1,203 @@
+:root {
+	/* Primary */
+	--primary: var(--primary-500);
+	--primary-25: #b6afaf;
+	--primary-50: #9e9494;
+	--primary-100: #928787;
+	--primary-200: #786d6d;
+	--primary-300: #5e5555;
+	--primary-400: #433d3d;
+	--primary-500: #333333;
+	--primary-600: #282424;
+	--primary-700: #1b1818;
+	--primary-800: #0d0c0c;
+	--primary-900: #151313;
+	--primary-950: #080707;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--primary-10: var(--primary-25);
+	--primary-20: var(--primary-25);
+	--primary-30: var(--primary-50);
+	--primary-40: var(--primary-50);
+	--primary-60: var(--primary-100);
+	--primary-70: var(--primary-100);
+	--primary-80: var(--primary-100);
+	--primary-90: var(--primary-100);
+
+	/* Secondary */
+	--secondary-25: #fbfaf9;
+	--secondary-50: #f5f2f0;
+	--secondary-100: #ebe6e0;
+	--secondary-200: #dbd2c7;
+	--secondary-300: #cdbeac;
+	--secondary-400: #c8b6a2;
+	--secondary-500: #c5aa8c;
+	--secondary-600: #b2916c;
+	--secondary-700: #9b7850;
+	--secondary-800: #765e42;
+	--secondary-900: #534332;
+	--secondary-950: #322920;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--secondary-10: var(--secondary-25);
+	--secondary-20: var(--secondary-25);
+	--secondary-30: var(--secondary-400);
+	--secondary-40: var(--secondary-500);
+	--secondary-60: var(--secondary-100);
+	--secondary-70: var(--secondary-600);
+	--secondary-80: var(--secondary-700);
+	--secondary-90: var(--secondary-900);
+
+	/* Tertiary */
+	--tertiary: var(--tertiary-500);
+	--tertiary-25: #f9f7f5;
+	--tertiary-50: #f4f0eb;
+	--tertiary-100: #e9dfd3;
+	--tertiary-200: #dac3aa;
+	--tertiary-300: #cea87e;
+	--tertiary-400: #c69053;
+	--tertiary-500: #c48640;
+	--tertiary-600: #ac7739;
+	--tertiary-700: #815c31;
+	--tertiary-800: #594126;
+	--tertiary-900: #332719;
+	--tertiary-950: #1b150e;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--tertiary-10: var(--tertiary-25);
+	--tertiary-20: var(--tertiary-25);
+	--tertiary-30: var(--tertiary-300);
+	--tertiary-40: var(--tertiary-400);
+	--tertiary-60: var(--tertiary-500);
+	--tertiary-70: var(--tertiary-600);
+	--tertiary-80: var(--tertiary-700);
+	--tertiary-90: var(--tertiary-900);
+
+	/* Gray */
+	--gray: var(--gray-500);
+	--gray-25: #fbfdfa;
+	--gray-50: #fef7ff;
+	--gray-100: #f7f2fa;
+	--gray-200: #f3edf7;
+	--gray-300: #e1e3e0;
+	--gray-400: #c4c7c4;
+	--gray-500: #8e918f;
+	--gray-600: #747875;
+	--gray-700: #5c5f5d;
+	--gray-800: #444846;
+	--gray-900: #1c1b1f;
+	--gray-950: #141218;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--gray-10: var(--gray-25);
+	--gray-20: var(--gray-25);
+	--gray-30: var(--gray-50);
+	--gray-40: var(--gray-50);
+	--gray-60: var(--gray-100);
+	--gray-70: var(--gray-100);
+	--gray-80: var(--gray-100);
+	--gray-90: var(--gray-100);
+
+	/* Error */
+	--error: var(--error-500);
+	--error-25: #f9f6f6;
+	--error-50: #f4ecec;
+	--error-100: #e9d2d2;
+	--error-200: #dda6a6;
+	--error-300: #d77575;
+	--error-400: #d74242;
+	--error-500: #c32222;
+	--error-600: #aa1818;
+	--error-700: #8a0f0f;
+	--error-800: #680808;
+	--error-900: #440404;
+	--error-950: #230101;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--error-10: var(--error-25);
+	--error-20: var(--error-25);
+	--error-30: var(--error-300);
+	--error-40: var(--error-400);
+	--error-60: var(--error-500);
+	--error-70: var(--error-600);
+	--error-80: var(--error-700);
+	--error-90: var(--error-900);
+
+	/* Warning */
+	--warning: var(--warning-500);
+	--warning-25: #f9f8f6;
+	--warning-50: #f4f2ec;
+	--warning-100: #e9e4d2;
+	--warning-200: #ddd0a6;
+	--warning-300: #d7be75;
+	--warning-400: #d7b242;
+	--warning-500: #c39b22;
+	--warning-600: #aa8518;
+	--warning-700: #8a6b0f;
+	--warning-800: #685008;
+	--warning-900: #443404;
+	--warning-950: #231a01;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--warning-10: var(--warning-25);
+	--warning-20: var(--warning-25);
+	--warning-30: var(--warning-300);
+	--warning-40: var(--warning-400);
+	--warning-60: var(--warning-500);
+	--warning-70: var(--warning-600);
+	--warning-80: var(--warning-700);
+	--warning-90: var(--warning-900);
+
+	/* Success */
+	--success: var(--success-500);
+	--success-25: #f6f9f7;
+	--success-50: #ecf4ef;
+	--success-100: #d2e9db;
+	--success-200: #a6ddba;
+	--success-300: #75d799;
+	--success-400: #42d778;
+	--success-500: #22c35d;
+	--success-600: #18aa4e;
+	--success-700: #0f8a3c;
+	--success-800: #08682b;
+	--success-900: #04441b;
+	--success-950: #01230d;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--success-10: var(--success-25);
+	--success-20: var(--success-25);
+	--success-30: var(--success-300);
+	--success-40: var(--success-400);
+	--success-60: var(--success-100);
+	--success-70: var(--success-600);
+	--success-80: var(--success-700);
+	--success-90: var(--success-900);
+
+	/* Info */
+	--info: var(--info-500);
+	--info-25: #ffffff;
+	--info-50: #00ffff;
+	--info-100: #00ffff;
+	--info-200: #00ffff;
+	--info-300: #00f5ff;
+	--info-400: #00d6ff;
+	--info-500: #0099cc;
+	--info-600: #0080aa;
+	--info-700: #004d66;
+	--info-800: #002633;
+	--info-900: #001a22;
+	--info-950: #000d11;
+
+	/* old 10-100 aliases (avoid redefining existing -50, -100) */
+	--info-10: var(--info-25);
+	--info-20: var(--info-25);
+	--info-30: var(--info-50);
+	--info-40: var(--info-50);
+	--info-60: var(--info-100);
+	--info-70: var(--info-100);
+	--info-80: var(--info-100);
+	--info-90: var(--info-100);
+
+	--white: #ffffff;
+	--black: #000000;
+}
