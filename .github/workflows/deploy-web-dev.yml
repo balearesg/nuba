@@ -29,33 +29,33 @@ jobs:
               run: pnpm install --frozen-lockfile
 
             - name: Build Next.js app
-                working-directory: ./packages/web
-                run: pnpm build
-                env:
-                    NODE_ENV: production
+              working-directory: ./packages/web
+              run: pnpm build
+              env:
+                  NODE_ENV: production
 
             - name: Verify Next.js build output
-                working-directory: ./packages/web
-                run: |
-                    if [ ! -d "out" ]; then
-                      echo "Error: Next.js no generó el directorio out/"
-                      echo "Verificando estructura del build..."
-                      ls -la
-                      exit 1
-                    fi
-                    echo "Build exitoso. Contenido del directorio out/:"
-                    ls -la out/ | head -20
+              working-directory: ./packages/web
+              run: |
+                  if [ ! -d "out" ]; then
+                    echo "Error: Next.js no generó el directorio out/"
+                    echo "Verificando estructura del build..."
+                    ls -la
+                    exit 1
+                  fi
+                  echo "Build exitoso. Contenido del directorio out/:"
+                  ls -la out/ | head -20
 
             - name: Prepare build output for Firebase
-                run: |
-                    mkdir -p web
-                    echo "Copiando build de Next.js desde packages/web/out/ a web/"
-                    cp -r packages/web/out/* web/
-                    echo "Verificando contenido del directorio web/:"
-                    ls -la web/ | head -20
-                    if [ ! -f "web/index.html" ]; then
-                      echo "Advertencia: No se encontró index.html en web/"
-                    fi
+              run: |
+                  mkdir -p web
+                  echo "Copiando build de Next.js desde packages/web/out/ a web/"
+                  cp -r packages/web/out/* web/
+                  echo "Verificando contenido del directorio web/:"
+                  ls -la web/ | head -20
+                  if [ ! -f "web/index.html" ]; then
+                    echo "Advertencia: No se encontró index.html en web/"
+                  fi
 
             - name: Deploy to Firebase Hosting
               uses: FirebaseExtended/action-hosting-deploy@v0
