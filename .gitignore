@@ -1,14 +1,20 @@
 # Dependencies
 node_modules/
+**/node_modules/
 .pnp
 .pnp.js
 
 # Next.js / Build outputs
 .next/
+**/.next/
 out/
+**/out/
 dist/
+**/dist/
 build/
+**/build/
 *.tsbuildinfo
+**/*.tsbuildinfo
 .turbo/
 .vercel/
 
