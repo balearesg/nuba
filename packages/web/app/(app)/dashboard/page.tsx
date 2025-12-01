@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import BookCard from '../../../components/books/book-card';
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
 	const user = session ? getUserById(session.userId) : undefined;
 	const demoBooks = getAllBooks(); // fallback demo data
 	return (
-		<div className="space-y-8">
+		<div className="space-y-6">
 			<div className="space-y-1">
 				<div className="text-xs text-zinc-400">
 					<span className="text-zinc-500">Mi Nuba</span> <span className="text-zinc-400">|</span>{' '}
@@ -28,15 +29,22 @@ export default async function DashboardPage() {
 				</div>
 			</div>
 
-			<section className="rounded-2xl bg-[#eaf5f5] p-6 shadow-card">
-				<h2 className="mb-1 text-base font-semibold">Agregar libro digital</h2>
-				<p className="mb-4 max-w-[520px] text-sm text-zinc-600">
-					Activá tu libro digital ingresando el código que figura en tu libro en papel.
-				</p>
-				<form action={activateCodeAction} className="flex flex-col gap-3 md:flex-row">
-					<Input name="code" placeholder="Ingresá el código de tu libro" className="md:flex-1" />
-					<Button type="submit" className="rounded-full px-8">
-						Agregar +
+			<section className="rounded-lg bg-[#eaf5f5] p-6 shadow-card">
+				<div className="mb-4 space-y-5">
+					<h2 className="text-xl font-bold text-[#011314]">Agregar libro digital</h2>
+					<p className="text-base leading-[22.4px] text-[#3f403a]">
+						Activá tu libro digital ingresando el código que figura en tu libro en papel.
+					</p>
+				</div>
+				<form action={activateCodeAction} className="flex flex-col gap-4">
+					<Input
+						name="code"
+						placeholder="Ingresá el código de tu libro"
+						className="h-9 rounded-lg border-[#c4c5bf] bg-[#f8f8f7] px-2 text-xs placeholder:text-xs"
+					/>
+					<Button type="submit" className="h-8 rounded-lg px-4 text-xs">
+						Agregar
+						<Plus className="ml-1 h-3 w-3" />
 					</Button>
 				</form>
 			</section>
@@ -47,11 +55,6 @@ export default async function DashboardPage() {
 					{(userBooks.length ? userBooks : demoBooks).map((b) => (
 						<BookCard key={b.id} id={b.id} title={b.title} coverUrl={b.coverUrl} series={b.series} />
 					))}
-					{userBooks.length === 0 && (
-						<div className="col-span-full rounded-2xl border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500">
-							Mostrando una vista de ejemplo. Activá un libro con tu código para verlo aquí.
-						</div>
-					)}
 				</div>
 			</section>
 		</div>
