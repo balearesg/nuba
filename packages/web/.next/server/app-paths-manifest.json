@@ -1,7 +1,6 @@
 {
   "/(public)/page": "app/(public)/page.js",
-  "/_not-found/page": "app/_not-found/page.js",
   "/(app)/dashboard/page": "app/(app)/dashboard/page.js",
-  "/(app)/perfil/page": "app/(app)/perfil/page.js",
-  "/(app)/libro/[id]/page": "app/(app)/libro/[id]/page.js"
+  "/(app)/libro/[id]/page": "app/(app)/libro/[id]/page.js",
+  "/(app)/perfil/page": "app/(app)/perfil/page.js"
 }

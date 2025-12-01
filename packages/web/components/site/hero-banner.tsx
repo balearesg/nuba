@@ -36,7 +36,7 @@ export default function HeroBanner({ images, className, intervalMs = 1500 }: Her
 						i === idx ? 'opacity-100' : 'opacity-0',
 					)}
 				>
-					<Image src={src} alt="Hero transition" fill className="object-contain p-2" priority />
+					<Image src={src} alt="Hero transition" fill className="object-contain" priority />
 				</div>
 			))}
 

@@ -862,6 +862,30 @@ video {
 .mt-8 {
   margin-top: 2rem;
 }
+.-mt-8 {
+  margin-top: -2rem;
+}
+.-mt-4 {
+  margin-top: -1rem;
+}
+.-mt-2 {
+  margin-top: -0.5rem;
+}
+.-mt-1 {
+  margin-top: -0.25rem;
+}
+.-mt-10 {
+  margin-top: -2.5rem;
+}
+.-mt-12 {
+  margin-top: -3rem;
+}
+.-mt-16 {
+  margin-top: -4rem;
+}
+.-mt-20 {
+  margin-top: -5rem;
+}
 .line-clamp-2 {
   overflow: hidden;
   display: -webkit-box;
@@ -928,6 +952,15 @@ video {
 .h-full {
   height: 100%;
 }
+.h-\[400px\] {
+  height: 400px;
+}
+.h-\[500px\] {
+  height: 500px;
+}
+.h-\[392px\] {
+  height: 392px;
+}
 .min-h-\[60vh\] {
   min-height: 60vh;
 }
@@ -984,6 +1017,11 @@ video {
 }
 .-translate-y-1\/2 {
   --tw-translate-y: -50%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+.scale-110 {
+  --tw-scale-x: 1.1;
+  --tw-scale-y: 1.1;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .grid-cols-1 {
@@ -1262,6 +1300,9 @@ video {
 .pt-24 {
   padding-top: 6rem;
 }
+.pt-16 {
+  padding-top: 4rem;
+}
 .text-center {
   text-align: center;
 }
@@ -1290,6 +1331,9 @@ video {
 .text-xs {
   font-size: 0.75rem;
   line-height: 1rem;
+}
+.text-\[31px\] {
+  font-size: 31px;
 }
 .font-\[var\(--font-heading\)\] {
   font-weight: var(--font-heading);
@@ -1606,6 +1650,18 @@ body {
     height: 420px;
   }
 
+  .md\:h-\[500px\] {
+    height: 500px;
+  }
+
+  .md\:h-\[650px\] {
+    height: 650px;
+  }
+
+  .md\:h-\[800px\] {
+    height: 800px;
+  }
+
   .md\:w-64 {
     width: 16rem;
   }
@@ -1633,9 +1689,25 @@ body {
 
 @media (min-width: 1024px) {
 
+  .lg\:h-\[600px\] {
+    height: 600px;
+  }
+
+  .lg\:h-\[750px\] {
+    height: 750px;
+  }
+
+  .lg\:h-\[900px\] {
+    height: 900px;
+  }
+
   .lg\:grid-cols-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+}
+
+.\[\&\>\*\:first-child\]\:pt-16>*:first-child {
+  padding-top: 4rem;
 }
 
 
