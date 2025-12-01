@@ -5,7 +5,7 @@ node_modules/
 .pnp.js
 
 # Next.js / Build outputs
-.next/
+packages/web/.next/
 **/.next/
 out/
 **/out/
