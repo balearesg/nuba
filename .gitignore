@@ -1,5 +1,5 @@
 # Dependencies
-node_modules/
+packages/web/node_modules/
 **/node_modules/
 .pnp
 .pnp.js
@@ -13,6 +13,7 @@ dist/
 **/dist/
 build/
 **/build/
+web/
 *.tsbuildinfo
 **/*.tsbuildinfo
 .turbo/

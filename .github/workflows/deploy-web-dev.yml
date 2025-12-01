@@ -1,0 +1,68 @@
+name: Deploy to Firebase Hosting (web-dev)
+
+on:
+    push:
+        branches:
+            - deploy/web-dev
+
+jobs:
+    build_and_deploy:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '20'
+                  cache: 'pnpm'
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v2
+              with:
+                  version: 8
+
+            - name: Install dependencies
+              working-directory: ./packages/web
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Next.js app
+                working-directory: ./packages/web
+                run: pnpm build
+                env:
+                    NODE_ENV: production
+
+            - name: Verify Next.js build output
+                working-directory: ./packages/web
+                run: |
+                    if [ ! -d "out" ]; then
+                      echo "Error: Next.js no generó el directorio out/"
+                      echo "Verificando estructura del build..."
+                      ls -la
+                      exit 1
+                    fi
+                    echo "Build exitoso. Contenido del directorio out/:"
+                    ls -la out/ | head -20
+
+            - name: Prepare build output for Firebase
+                run: |
+                    mkdir -p web
+                    echo "Copiando build de Next.js desde packages/web/out/ a web/"
+                    cp -r packages/web/out/* web/
+                    echo "Verificando contenido del directorio web/:"
+                    ls -la web/ | head -20
+                    if [ ! -f "web/index.html" ]; then
+                      echo "Advertencia: No se encontró index.html en web/"
+                    fi
+
+            - name: Deploy to Firebase Hosting
+              uses: FirebaseExtended/action-hosting-deploy@v0
+              with:
+                  repoToken: '${{ secrets.GITHUB_TOKEN }}'
+                  firebaseServiceAccount:
+                      '${{ secrets.FIREBASE_DEV_SERVICE_ACCOUNT_KEY }}'
+                  channelId: live
+                  projectId: sipec-dev-b11d4
+                  target: deploy/web-dev
