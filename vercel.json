@@ -1,3 +1,12 @@
 {
-	"framework": "nextjs"
+	"installCommand": "pnpm install",
+	"buildCommand": "pnpm run build",
+	"builds": [
+		{
+			"src": "packages/web/next.config.mjs",
+			"use": "@vercel/next",
+			"config": { "distDir": "packages/web/.next" }
+		}
+	],
+	"root": "packages/web"
 }
