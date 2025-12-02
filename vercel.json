@@ -1,12 +1,5 @@
 {
+	"buildCommand": "cd packages/web && pnpm build",
 	"installCommand": "pnpm install",
-	"buildCommand": "pnpm run build",
-	"builds": [
-		{
-			"src": "packages/web/next.config.mjs",
-			"use": "@vercel/next",
-			"config": { "distDir": "packages/web/.next" }
-		}
-	],
-	"root": "packages/web"
+	"rootDirectory": "packages/web"
 }
