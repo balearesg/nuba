@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
-	output: 'export',
+	// Removido: output: 'export' - incompatible con Server Actions en Vercel
 	images: {
-		unoptimized: true,
+		unoptimized: false, // Vercel optimiza imágenes automáticamente
 	},
 	experimental: {
 		serverActions: {
@@ -13,5 +13,3 @@ const nextConfig = {
 };
 
 export default nextConfig;
-
-
