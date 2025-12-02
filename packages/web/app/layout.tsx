@@ -26,9 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 	return (
 		<html lang="es" className={`${inter.variable} ${poppins.variable} ${montserrat.variable}`}>
 			<body className="min-h-screen bg-[#f7faf9] text-zinc-900 antialiased">
-				<Header />
-				<main className="container pt-24 pb-8">{children}</main>
-				<Footer />
+				{children}
 			</body>
 		</html>
 	);

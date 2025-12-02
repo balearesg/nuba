@@ -3,13 +3,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBook } from '../../../../lib/data';
 import TabsSection from './tabs-section';
+import PageTransition from '../../../../components/ui/page-transition';
 
 export default function BookDetailPage({ params }: { params: { id: string } }) {
 	const book = getBook(params.id);
 	if (!book) return notFound();
 
 	return (
-		<div className='pt-24 space-y-6'>
+		<PageTransition key={params.id}>
+			<div className='pt-24 space-y-6'>
 			<div className='space-y-3'>
 				<div className='text-xs leading-[17px] text-zinc-400'>
 					<span className='text-zinc-500'>Mi Nuba</span>{' '}
@@ -44,69 +46,11 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
 				</div>
 				<div className='space-y-4'>
 					<div className='rounded-lg bg-white p-4 shadow-card'>
-						<TabsSection />
-						<ul className='divide-y divide-zinc-200'>
-							{book.chapters.map((c, i) => {
-								// Extraer el número de capítulo y título del string
-								const chapterMatch = c.title.match(
-									/^Capítulo (\d+):\s*(.+)$/
-								);
-								const isIndex = c.title
-									.toLowerCase()
-									.includes('índice');
-
-								// Manejar formato "Índice: Índice"
-								let indexMatch = null;
-								if (isIndex) {
-									indexMatch =
-										c.title.match(/^Índice:\s*(.+)$/i);
-								}
-
-								return (
-									<li
-										key={c.id}
-										className='flex items-start gap-3 py-2.5 first:pt-0 last:pb-0'
-									>
-										<div className='mt-2 h-2 w-2 shrink-0 rounded-full bg-brand' />
-										<div className='text-base leading-[22px] text-zinc-900'>
-											{isIndex && indexMatch ? (
-												<>
-													<span className='font-semibold'>
-														Índice:
-													</span>{' '}
-													{indexMatch[1]}
-												</>
-											) : isIndex ? (
-												<>
-													<span className='font-semibold'>
-														Índice:
-													</span>{' '}
-													Índice
-												</>
-											) : chapterMatch ? (
-												<>
-													<span className='font-semibold'>
-														Capítulo{' '}
-														{chapterMatch[1]}:
-													</span>{' '}
-													{chapterMatch[2]}
-												</>
-											) : (
-												<>
-													<span className='font-semibold'>
-														Capítulo {i + 1}:
-													</span>{' '}
-													{c.title}
-												</>
-											)}
-										</div>
-									</li>
-								);
-							})}
-						</ul>
+						<TabsSection book={book} />
 					</div>
 				</div>
 			</div>
 		</div>
+		</PageTransition>
 	);
 }

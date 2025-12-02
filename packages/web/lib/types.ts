@@ -8,12 +8,32 @@ export interface Chapter {
 	enabled: boolean;
 }
 
+export interface DigitalContent {
+	id: string;
+	title: string;
+	description?: string;
+	url: string;
+	kind: 'video' | 'audio' | 'interactive' | 'document';
+	enabled: boolean;
+}
+
+export interface Activity {
+	id: string;
+	title: string;
+	description?: string;
+	url: string;
+	type: 'exercise' | 'quiz' | 'project' | 'worksheet';
+	enabled: boolean;
+}
+
 export interface Book {
 	id: string;
 	title: string;
 	coverUrl: string;
 	series?: string;
 	chapters: Chapter[];
+	digitalContents?: DigitalContent[];
+	activities?: Activity[];
 	expiration?: { type: ExpirationType; days?: number };
 }
 

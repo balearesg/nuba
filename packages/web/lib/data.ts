@@ -1,7 +1,17 @@
-import { ActivationCode, Book, ExpirationType, User } from './types';
+import { ActivationCode, Activity, Book, DigitalContent, ExpirationType, User } from './types';
 
 // MOCK DB EN MEMORIA
-const users: User[] = [];
+// Usuario hardcodeado por defecto
+const DEFAULT_USER: User = {
+	id: 'default_user',
+	email: 'usuario@nuba.com',
+	name: 'Usuario',
+	surname: 'Demo',
+	passwordHash: 'demo123',
+	books: [],
+};
+
+const users: User[] = [DEFAULT_USER];
 
 const books: Book[] = [
 	{
@@ -14,6 +24,16 @@ const books: Book[] = [
 			{ id: 'c2', title: 'Capítulo 2: América Latina en versos', url: '#', kind: 'pdf', enabled: true },
 			{ id: 'c3', title: 'Capítulo 3: La historia de la historieta', url: '#', kind: 'pdf', enabled: true },
 		],
+		digitalContents: [
+			{ id: 'dc1', title: 'Video: Introducción a la literatura', description: 'Video educativo sobre los fundamentos de la literatura', url: '#', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Audio: Poemas recitados', description: 'Colección de poemas recitados por reconocidos actores', url: '#', kind: 'audio', enabled: true },
+			{ id: 'dc3', title: 'Interactivo: Crear tu propio cuento', description: 'Herramienta interactiva para crear cuentos', url: '#', kind: 'interactive', enabled: true },
+		],
+		activities: [
+			{ id: 'a1', title: 'Ejercicio: Análisis de textos', description: 'Ejercicios prácticos para analizar diferentes tipos de textos', url: '#', type: 'exercise', enabled: true },
+			{ id: 'a2', title: 'Quiz: Comprensión lectora', description: 'Evaluación de comprensión lectora con preguntas interactivas', url: '#', type: 'quiz', enabled: true },
+			{ id: 'a3', title: 'Proyecto: Antología personal', description: 'Proyecto para crear tu propia antología de textos favoritos', url: '#', type: 'project', enabled: true },
+		],
 		expiration: { type: 'daysFromActivation', days: 180 },
 	},
 	{
@@ -24,6 +44,16 @@ const books: Book[] = [
 		chapters: [
 			{ id: 'c1', title: 'Capítulo 1: Mapas y proyecciones', url: '#', kind: 'pdf', enabled: true },
 		],
+		digitalContents: [
+			{ id: 'dc1', title: 'Video: Cartografía moderna', description: 'Documental sobre las técnicas modernas de cartografía', url: '#', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Interactivo: Explorador de mapas', description: 'Herramienta interactiva para explorar diferentes tipos de mapas', url: '#', kind: 'interactive', enabled: true },
+			{ id: 'dc3', title: 'Documento: Atlas digital', description: 'Atlas digital con mapas detallados de diferentes regiones', url: '#', kind: 'document', enabled: true },
+		],
+		activities: [
+			{ id: 'a1', title: 'Ejercicio: Lectura de mapas', description: 'Práctica de lectura e interpretación de mapas', url: '#', type: 'exercise', enabled: true },
+			{ id: 'a2', title: 'Quiz: Geografía física', description: 'Evaluación sobre conceptos de geografía física', url: '#', type: 'quiz', enabled: true },
+			{ id: 'a3', title: 'Proyecto: Mapa de mi ciudad', description: 'Proyecto para crear un mapa detallado de tu ciudad', url: '#', type: 'project', enabled: true },
+		],
 		expiration: { type: 'endOfYear' },
 	},
 	{
@@ -33,6 +63,16 @@ const books: Book[] = [
 		coverUrl: '/covers/portada-3.png',
 		chapters: [
 			{ id: 'c1', title: 'Capítulo 1: La primera mitad del siglo XX', url: '#', kind: 'pdf', enabled: true },
+		],
+		digitalContents: [
+			{ id: 'dc1', title: 'Video: La Argentina del siglo XX', description: 'Documental histórico sobre los principales acontecimientos del siglo XX', url: '#', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Audio: Testimonios históricos', description: 'Colección de testimonios y entrevistas históricas', url: '#', kind: 'audio', enabled: true },
+			{ id: 'dc3', title: 'Interactivo: Línea de tiempo', description: 'Línea de tiempo interactiva con los principales eventos históricos', url: '#', kind: 'interactive', enabled: true },
+		],
+		activities: [
+			{ id: 'a1', title: 'Ejercicio: Análisis de fuentes históricas', description: 'Práctica de análisis de documentos y fuentes históricas', url: '#', type: 'exercise', enabled: true },
+			{ id: 'a2', title: 'Quiz: Historia argentina', description: 'Evaluación sobre los principales períodos de la historia argentina', url: '#', type: 'quiz', enabled: true },
+			{ id: 'a3', title: 'Proyecto: Investigación histórica', description: 'Proyecto de investigación sobre un período histórico específico', url: '#', type: 'project', enabled: true },
 		],
 		expiration: { type: 'none' },
 	},
@@ -74,25 +114,13 @@ export function getUserById(userId: string): User | undefined {
 }
 
 export function createUser(data: { email: string; name: string; surname: string; password: string }): User {
-	if (getUserByEmail(data.email)) {
-		throw new Error('El correo ya existe');
-	}
-	const user: User = {
-		id: `u_${Math.random().toString(36).slice(2, 10)}`,
-		email: data.email,
-		name: data.name,
-		surname: data.surname,
-		passwordHash: data.password, // mock
-		books: [],
-	};
-	users.push(user);
-	return user;
+	// Por defecto, siempre retornar el usuario hardcodeado
+	return DEFAULT_USER;
 }
 
 export function verifyUser(email: string, password: string): User | null {
-	const u = getUserByEmail(email);
-	if (!u) return null;
-	return u.passwordHash === password ? u : null;
+	// Por defecto, siempre retornar el usuario hardcodeado
+	return DEFAULT_USER;
 }
 
 export function listUserBooks(userId: string) {
@@ -127,6 +155,26 @@ export function activateCodeForUser(userId: string, codeStr: string) {
 	code.redeemedByUserId = user.id;
 	code.redeemedAt = nowIso;
 	return { ok: true, book, expiresAt } as const;
+}
+
+export function updateUser(
+	userId: string,
+	data: { name?: string; surname?: string; passwordHash?: string },
+): User | null {
+	const user = getUserById(userId);
+	if (!user) return null;
+
+	if (data.name !== undefined) {
+		user.name = data.name;
+	}
+	if (data.surname !== undefined) {
+		user.surname = data.surname;
+	}
+	if (data.passwordHash !== undefined) {
+		user.passwordHash = data.passwordHash;
+	}
+
+	return user;
 }
 
 

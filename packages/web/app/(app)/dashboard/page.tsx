@@ -3,9 +3,7 @@ import { getSession } from '../../../lib/auth';
 import { getAllBooks, getUserById, listUserBooks } from '../../../lib/data';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
-import BookCard from '../../../components/books/book-card';
-import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import BookGrid from '../../../components/books/book-grid';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,48 +12,51 @@ export default async function DashboardPage() {
 	const userBooks = session ? listUserBooks(session.userId) : [];
 	const user = session ? getUserById(session.userId) : undefined;
 	const demoBooks = getAllBooks(); // fallback demo data
+	const booksCount = userBooks.length || demoBooks.length;
+	const displayBooks = userBooks.length ? userBooks : demoBooks;
+	
 	return (
-		<div className="space-y-6">
-			<div className="space-y-1">
-				<div className="text-xs text-zinc-400">
-					<span className="text-zinc-500">Mi Nuba</span> <span className="text-zinc-400">|</span>{' '}
-					<span className="text-[#2e7dd3]">Mis libros</span>
-				</div>
-				<div className="flex items-baseline justify-between">
-					<h1 className="text-xl font-semibold">Hola {user ? `${user.name} ${user.surname}` : 'Usuario'}</h1>
-					<Link className="text-sm text-zinc-500 hover:underline" href="/perfil">
-						Mi perfil
-					</Link>
-				</div>
+		<div className="space-y-8">
+			{/* Breadcrumbs */}
+			<div className="text-sm text-zinc-500">
+				<span className="text-zinc-500">Mi Nuba</span> <span className="text-zinc-400">|</span>{' '}
+				<span className="text-brand">Mis libros</span>
 			</div>
 
-			<section className="rounded-lg bg-[#eaf5f5] p-6 shadow-card">
-				<div className="mb-4 space-y-5">
-					<h2 className="text-xl font-bold text-[#011314]">Agregar libro digital</h2>
-					<p className="text-base leading-[22.4px] text-[#3f403a]">
+			{/* Saludo */}
+			<h1 className="text-3xl font-bold text-zinc-900">
+				Hola {user ? `${user.name} ${user.surname}` : 'Usuario'}
+			</h1>
+
+			{/* Sección Agregar libro digital */}
+			<section className="rounded-lg bg-zinc-100 p-6 shadow-sm">
+				<div className="mb-4">
+					<h2 className="mb-2 text-lg font-bold text-zinc-900">Agregar libro digital</h2>
+					<p className="text-sm text-zinc-600">
 						Activá tu libro digital ingresando el código que figura en tu libro en papel.
 					</p>
 				</div>
-				<form action={activateCodeAction} className="flex flex-col gap-4">
-					<Input
-						name="code"
-						placeholder="Ingresá el código de tu libro"
-						className="h-9 rounded-lg border-[#c4c5bf] bg-[#f8f8f7] px-2 text-xs placeholder:text-xs"
-					/>
-					<Button type="submit" className="h-8 rounded-lg px-4 text-xs">
-						Agregar
-						<Plus className="ml-1 h-3 w-3" />
+				<form action={activateCodeAction} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+					<div className="flex-1">
+						<Input
+							name="code"
+							placeholder="Ingresá el código de tu libro"
+							className="h-10 rounded-lg border-zinc-300 bg-white px-4 text-sm"
+						/>
+					</div>
+					<Button type="submit" className="rounded-lg px-6 py-2 text-sm font-medium">
+						Agregar +
 					</Button>
 				</form>
 			</section>
 
-			<section className="space-y-3">
-				<h2 className="text-base font-semibold">Mis libros ({(userBooks.length || demoBooks.length)} títulos)</h2>
-				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-					{(userBooks.length ? userBooks : demoBooks).map((b) => (
-						<BookCard key={b.id} id={b.id} title={b.title} coverUrl={b.coverUrl} series={b.series} />
-					))}
-				</div>
+			{/* Sección Mis libros */}
+			<section className="space-y-4">
+				<h2 className="text-lg font-semibold text-zinc-900">
+					Mis libros ({booksCount} títulos)
+				</h2>
+				{/* Grid horizontal de libros con animación fadeIn */}
+				<BookGrid books={displayBooks} />
 			</section>
 		</div>
 	);

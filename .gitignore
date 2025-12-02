@@ -1,6 +1,9 @@
 # Dependencies
-packages/web/node_modules/
+node_modules/
 **/node_modules/
+**/node_modules/**
+packages/*/node_modules/
+packages/*/node_modules/**
 .pnp
 .pnp.js
 

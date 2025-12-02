@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { loginAction, registerAction } from '../../app/actions/auth';
-import { AtSign, Lock, User } from 'lucide-react';
+import { AtSign, Lock, User, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 type TabId = 'register' | 'login';
@@ -21,11 +21,23 @@ export default function AuthCard() {
 	};
 
 	return (
-		<div className="fixed inset-0 z-50">
+		<div
+			className="fixed inset-0 z-50"
+			style={{
+				position: 'fixed',
+				top: 0,
+				left: 0,
+				right: 0,
+				bottom: 0,
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+			}}
+		>
 			<div className="absolute inset-0 bg-black/40" onClick={onBackdropClick} />
 			<div className="pointer-events-none absolute inset-0 backdrop-blur-sm" />
 
-			<div className="relative z-10 mx-auto mt-8 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl">
+			<div className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl">
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
 					<Image src="/brand/logo-santillana-nuba.png" alt="Santillana Nuba" width={150} height={34} />
@@ -33,7 +45,7 @@ export default function AuthCard() {
 
 				{/* Tabs */}
 				<div className="mb-4 flex justify-center">
-					<div className="flex w-full max-w-[360px] items-center justify-between rounded-full bg-[#dee0da] p-1">
+					<div className="flex w-full items-center gap-1 rounded-full bg-[#dee0da] p-1">
 						<AuthTabButton id="register" active={tab === 'register'} onClick={() => setTab('register')}>
 							Registrarme
 						</AuthTabButton>
@@ -65,7 +77,7 @@ function AuthTabButton({
 			type="button"
 			onClick={onClick}
 			className={cn(
-				'pointer-events-auto rounded-full px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-none',
+				'pointer-events-auto w-full rounded-full px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-none',
 				active
 					? 'bg-white text-zinc-800 shadow-sm'
 					: 'bg-transparent text-zinc-700 hover:text-zinc-900',
@@ -100,37 +112,67 @@ function Field({
 }
 
 function RegisterForm() {
+	const [isPending, startTransition] = useTransition();
+
+	const handleSubmit = async (formData: FormData) => {
+		startTransition(async () => {
+			await registerAction(formData);
+		});
+	};
+
 	return (
-		<form action={registerAction} className="space-y-3">
+		<form action={handleSubmit} className="space-y-3">
 			<div className="text-xs font-medium text-zinc-600">Datos de ingreso</div>
 			<div className="text-[11px] text-zinc-500">Este será tu usuario para ingresar a la plataforma</div>
-			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required />
-			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required />
-			<Field name="password2" icon="lock" placeholder="Volvé a ingresar tu clave" type="password" required />
+			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required disabled={isPending} />
+			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required disabled={isPending} />
+			<Field name="password2" icon="lock" placeholder="Volvé a ingresar tu clave" type="password" required disabled={isPending} />
 			<div className="pt-2 text-xs font-medium text-zinc-600">Datos personales</div>
 			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-				<Field name="name" icon="user" placeholder="Ingresá tu nombre" required />
-				<Field name="surname" icon="user" placeholder="Ingresá tu apellido" required />
+				<Field name="name" icon="user" placeholder="Ingresá tu nombre" required disabled={isPending} />
+				<Field name="surname" icon="user" placeholder="Ingresá tu apellido" required disabled={isPending} />
 			</div>
-			<Button className="mt-2 w-full rounded-full" type="submit">
-				Registrarme
+			<Button className="mt-2 w-full rounded-full" type="submit" disabled={isPending}>
+				{isPending ? (
+					<>
+						<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						Registrando...
+					</>
+				) : (
+					'Registrarme'
+				)}
 			</Button>
 		</form>
 	);
 }
 
 function LoginForm() {
+	const [isPending, startTransition] = useTransition();
+
+	const handleSubmit = async (formData: FormData) => {
+		startTransition(async () => {
+			await loginAction(formData);
+		});
+	};
+
 	return (
-		<form action={loginAction} className="space-y-3">
-			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required />
-			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required />
+		<form action={handleSubmit} className="space-y-3">
+			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required disabled={isPending} />
+			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required disabled={isPending} />
 			<div className="flex items-center justify-end">
-				<a className="text-sm text-brand hover:underline" href="#">
+				<a className="text-sm text-brand hover:underline" href="/olvide-contrasenia">
 					¿Olvidaste tu contraseña?
 				</a>
 			</div>
-			<Button className="mt-2 w-full rounded-full" type="submit">
-				Iniciar sesión
+			<Button className="mt-2 w-full rounded-full" type="submit" disabled={isPending}>
+				{isPending ? (
+					<>
+						<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						Iniciando sesión...
+					</>
+				) : (
+					'Iniciar sesión'
+				)}
 			</Button>
 		</form>
 	);
