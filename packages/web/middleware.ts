@@ -6,18 +6,27 @@ export function middleware(req: NextRequest) {
 	const session = req.cookies.get('nuba_session')?.value;
 	const isAuthed = Boolean(session);
 
-	const protectedPrefixes = ['/dashboard', '/libro', '/perfil', '/admin'];
-	const isProtected = protectedPrefixes.some((p) => pathname.startsWith(p));
+	// Rutas públicas que no requieren autenticación
+	const publicRoutes = ['/', '/auth', '/olvide-contrasenia'];
+	const isPublicRoute = publicRoutes.some((route) => 
+		pathname === route || pathname.startsWith(`${route}/`)
+	);
 
-	if (isProtected && !isAuthed) {
-		const url = req.nextUrl.clone();
-		url.pathname = '/auth';
-		return NextResponse.redirect(url);
+	// Si la ruta es pública, permitir acceso
+	if (isPublicRoute) {
+		// Si está autenticado y trata de acceder a /auth, redirigir al dashboard
+		if (pathname === '/auth' && isAuthed) {
+			const url = req.nextUrl.clone();
+			url.pathname = '/dashboard';
+			return NextResponse.redirect(url);
+		}
+		return NextResponse.next();
 	}
 
-	if (pathname === '/auth' && isAuthed) {
+	// Todas las demás rutas requieren autenticación
+	if (!isAuthed) {
 		const url = req.nextUrl.clone();
-		url.pathname = '/dashboard';
+		url.pathname = '/auth';
 		return NextResponse.redirect(url);
 	}
 
@@ -25,7 +34,17 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-	matcher: ['/dashboard/:path*', '/libro/:path*', '/perfil/:path*', '/admin/:path*', '/auth'],
+	matcher: [
+		/*
+		 * Match all request paths except for the ones starting with:
+		 * - api (API routes)
+		 * - _next/static (static files)
+		 * - _next/image (image optimization files)
+		 * - favicon.ico (favicon file)
+		 * - public files (public folder)
+		 */
+		'/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+	],
 };
 
 

@@ -10,15 +10,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 	const userName = user ? `${user.name} ${user.surname}` : 'Usuario';
 
 	return (
-		<>
+		<div className="flex min-h-screen flex-col">
 			<AppHeader userName={userName} />
-			<main className="container pt-24 pb-12 md:pt-28 md:pb-16">
+			<main className="container flex-1 pt-24 pb-12 md:pt-28 md:pb-16">
 				<PageTransition className="-mt-24">
 					{children}
 				</PageTransition>
 			</main>
 			<Footer />
-		</>
+		</div>
 	);
 }
 

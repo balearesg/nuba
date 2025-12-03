@@ -9,16 +9,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
 	{ className, ...props },
 	ref,
 ) {
-	return (
-		<input
-			ref={ref}
-			className={cn(
-				'flex h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-50',
-				className,
-			)}
-			{...props}
-		/>
-	);
+		return (
+			<input
+				ref={ref}
+				className={cn(
+					'flex h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:border-brand transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+					className,
+				)}
+				{...props}
+			/>
+		);
 });
 
 
