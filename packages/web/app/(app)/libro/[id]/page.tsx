@@ -1,9 +1,9 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getBook } from '../../../../lib/data';
+import { getBook } from '../../../lib/data';
 import TabsSection from './tabs-section';
-import PageTransition from '../../../../components/ui/page-transition';
+import PageTransition from '../../../components/ui/page-transition';
 
 export default function BookDetailPage({ params }: { params: { id: string } }) {
 	const book = getBook(params.id);
