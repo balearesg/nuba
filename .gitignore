@@ -16,7 +16,6 @@ dist/
 **/dist/
 build/
 **/build/
-web/
 *.tsbuildinfo
 **/*.tsbuildinfo
 .turbo/
