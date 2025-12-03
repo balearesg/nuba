@@ -1,4 +1,4 @@
 {
-	"framework": "nextjs",
-	"rootDirectory": "packages/web"
+	"buildCommand": "pnpm run build",
+	"installCommand": "pnpm install"
 }
