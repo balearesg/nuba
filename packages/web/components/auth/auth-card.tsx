@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState, useTransition, useEffect } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { loginAction, registerAction } from '../../app/actions/auth';
@@ -21,23 +22,24 @@ export default function AuthCard() {
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-50"
-			style={{
-				position: 'fixed',
-				top: 0,
-				left: 0,
-				right: 0,
-				bottom: 0,
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'center',
-			}}
-		>
-			<div className="absolute inset-0 bg-black/40" onClick={onBackdropClick} />
+		<div className="fixed inset-0 z-50 flex items-center justify-center">
+			<motion.div
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				exit={{ opacity: 0 }}
+				transition={{ duration: 0.2 }}
+				className="absolute inset-0 bg-black/40"
+				onClick={onBackdropClick}
+			/>
 			<div className="pointer-events-none absolute inset-0 backdrop-blur-sm" />
 
-			<div className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl">
+			<motion.div
+				initial={{ opacity: 0, scale: 0.95 }}
+				animate={{ opacity: 1, scale: 1 }}
+				exit={{ opacity: 0, scale: 0.95 }}
+				transition={{ duration: 0.2, ease: 'easeOut' }}
+				className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl"
+			>
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
 					<Image src="/brand/logo-santillana-nuba.png" alt="Santillana Nuba" width={150} height={34} />
@@ -56,7 +58,7 @@ export default function AuthCard() {
 				</div>
 
 				{tab === 'register' ? <RegisterForm /> : <LoginForm />}
-			</div>
+			</motion.div>
 		</div>
 	);
 }

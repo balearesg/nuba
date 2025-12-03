@@ -2,6 +2,7 @@ import { getSession } from '../../../lib/auth';
 import { getUserById } from '../../../lib/data';
 import UpdateProfileForm from './update-profile-form';
 import { redirect } from 'next/navigation';
+import PageTransition from '../../../components/ui/page-transition';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,21 +18,23 @@ export default async function ProfilePage() {
 	}
 
 	return (
-		<div className="space-y-6">
-			<div className="space-y-2 pt-20 md:pt-[3rem]">
-				<div className="text-xs leading-[17px] text-zinc-400">
-					<span className="text-zinc-500">Mi Nuba</span>{' '}
-					<span className="text-zinc-400">|</span>{' '}
-					<span className="text-[#00AEB6]">Mi perfil</span>
+		<PageTransition>
+			<div className="pt-24 md:pt-16 space-y-6">
+				<div className="space-y-2">
+					<div className="text-xs leading-[17px] text-zinc-400">
+						<span className="text-zinc-500">Mi Nuba</span>{' '}
+						<span className="text-zinc-400">|</span>{' '}
+						<span className="text-[#00AEB6]">Mi perfil</span>
+					</div>
+					<h1 className="text-xl font-bold leading-[28px] text-zinc-900">
+						Actualizá tu perfil
+					</h1>
 				</div>
-				<h1 className="text-xl font-bold leading-[28px] text-zinc-900">
-					Actualizá tu perfil
-				</h1>
+				<div className="w-full p-6 md:p-6">
+					<UpdateProfileForm defaultName={user.name} defaultSurname={user.surname} />
+				</div>
 			</div>
-			<div className="w-full p-6 md:p-6">
-				<UpdateProfileForm defaultName={user.name} defaultSurname={user.surname} />
-			</div>
-		</div>
+		</PageTransition>
 	);
 }
 

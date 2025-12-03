@@ -20,14 +20,14 @@ const books: Book[] = [
 		series: 'Serie',
 		coverUrl: '/covers/portada-1.png',
 		chapters: [
-			{ id: 'c1', title: 'Capítulo 1: Relatos para aprender', url: '#', kind: 'pdf', enabled: true },
-			{ id: 'c2', title: 'Capítulo 2: América Latina en versos', url: '#', kind: 'pdf', enabled: true },
-			{ id: 'c3', title: 'Capítulo 3: La historia de la historieta', url: '#', kind: 'pdf', enabled: true },
+			{ id: 'c1', title: 'Capítulo 1: Relatos para aprender', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'pdf', enabled: true },
+			{ id: 'c2', title: 'Capítulo 2: América Latina en versos', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'pdf', enabled: true },
+			{ id: 'c3', title: 'Capítulo 3: La historia de la historieta', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'pdf', enabled: true },
 		],
 		digitalContents: [
-			{ id: 'dc1', title: 'Video: Introducción a la literatura', description: 'Video educativo sobre los fundamentos de la literatura', url: '#', kind: 'video', enabled: true },
-			{ id: 'dc2', title: 'Audio: Poemas recitados', description: 'Colección de poemas recitados por reconocidos actores', url: '#', kind: 'audio', enabled: true },
-			{ id: 'dc3', title: 'Interactivo: Crear tu propio cuento', description: 'Herramienta interactiva para crear cuentos', url: '#', kind: 'interactive', enabled: true },
+			{ id: 'dc1', title: 'Video: Introducción a la literatura', description: 'Video educativo sobre los fundamentos de la literatura', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Audio: Poemas recitados', description: 'Colección de poemas recitados por reconocidos actores', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', kind: 'audio', enabled: true },
+			{ id: 'dc3', title: 'Interactivo: Crear tu propio cuento', description: 'Herramienta interactiva para crear cuentos', url: 'https://example.com/interactive', kind: 'interactive', enabled: true },
 		],
 		activities: [
 			{ id: 'a1', title: 'Ejercicio: Análisis de textos', description: 'Ejercicios prácticos para analizar diferentes tipos de textos', url: '#', type: 'exercise', enabled: true },
@@ -42,12 +42,12 @@ const books: Book[] = [
 		series: 'Serie',
 		coverUrl: '/covers/portada-2.png',
 		chapters: [
-			{ id: 'c1', title: 'Capítulo 1: Mapas y proyecciones', url: '#', kind: 'pdf', enabled: true },
+			{ id: 'c1', title: 'Capítulo 1: Mapas y proyecciones', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'pdf', enabled: true },
 		],
 		digitalContents: [
-			{ id: 'dc1', title: 'Video: Cartografía moderna', description: 'Documental sobre las técnicas modernas de cartografía', url: '#', kind: 'video', enabled: true },
-			{ id: 'dc2', title: 'Interactivo: Explorador de mapas', description: 'Herramienta interactiva para explorar diferentes tipos de mapas', url: '#', kind: 'interactive', enabled: true },
-			{ id: 'dc3', title: 'Documento: Atlas digital', description: 'Atlas digital con mapas detallados de diferentes regiones', url: '#', kind: 'document', enabled: true },
+			{ id: 'dc1', title: 'Video: Cartografía moderna', description: 'Documental sobre las técnicas modernas de cartografía', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Interactivo: Explorador de mapas', description: 'Herramienta interactiva para explorar diferentes tipos de mapas', url: 'https://example.com/interactive', kind: 'interactive', enabled: true },
+			{ id: 'dc3', title: 'Documento: Atlas digital', description: 'Atlas digital con mapas detallados de diferentes regiones', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'document', enabled: true },
 		],
 		activities: [
 			{ id: 'a1', title: 'Ejercicio: Lectura de mapas', description: 'Práctica de lectura e interpretación de mapas', url: '#', type: 'exercise', enabled: true },
@@ -62,12 +62,12 @@ const books: Book[] = [
 		series: 'Serie',
 		coverUrl: '/covers/portada-3.png',
 		chapters: [
-			{ id: 'c1', title: 'Capítulo 1: La primera mitad del siglo XX', url: '#', kind: 'pdf', enabled: true },
+			{ id: 'c1', title: 'Capítulo 1: La primera mitad del siglo XX', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', kind: 'pdf', enabled: true },
 		],
 		digitalContents: [
-			{ id: 'dc1', title: 'Video: La Argentina del siglo XX', description: 'Documental histórico sobre los principales acontecimientos del siglo XX', url: '#', kind: 'video', enabled: true },
-			{ id: 'dc2', title: 'Audio: Testimonios históricos', description: 'Colección de testimonios y entrevistas históricas', url: '#', kind: 'audio', enabled: true },
-			{ id: 'dc3', title: 'Interactivo: Línea de tiempo', description: 'Línea de tiempo interactiva con los principales eventos históricos', url: '#', kind: 'interactive', enabled: true },
+			{ id: 'dc1', title: 'Video: La Argentina del siglo XX', description: 'Documental histórico sobre los principales acontecimientos del siglo XX', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', kind: 'video', enabled: true },
+			{ id: 'dc2', title: 'Audio: Testimonios históricos', description: 'Colección de testimonios y entrevistas históricas', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', kind: 'audio', enabled: true },
+			{ id: 'dc3', title: 'Interactivo: Línea de tiempo', description: 'Línea de tiempo interactiva con los principales eventos históricos', url: 'https://example.com/interactive', kind: 'interactive', enabled: true },
 		],
 		activities: [
 			{ id: 'a1', title: 'Ejercicio: Análisis de fuentes históricas', description: 'Práctica de análisis de documentos y fuentes históricas', url: '#', type: 'exercise', enabled: true },
