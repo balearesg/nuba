@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { logoutAction } from '../../app/actions/auth';
 import { ThemeToggle } from '../ui/theme-toggle';
+import { Logo } from '../ui/logo';
 
 export default function AppHeader({ userName }: { userName: string }) {
 	const [isOpen, setIsOpen] = useState(false);
@@ -26,9 +26,8 @@ export default function AppHeader({ userName }: { userName: string }) {
 		<header className='fixed top-0 left-0 right-0 z-50 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/80 transition-colors'>
 			<div className='container flex h-14 items-center justify-between'>
 				<Link href='/dashboard' className='flex items-center gap-2'>
-					<Image
-						src='/brand/logo-santillana-nuba.png'
-						alt='Santillana Nuba'
+					<Logo
+						variant='nuba'
 						width={168}
 						height={32}
 						className='h-8 w-auto'

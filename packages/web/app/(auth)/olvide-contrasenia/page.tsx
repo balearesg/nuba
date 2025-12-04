@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { recoverAction } from '../../../app/actions/auth';
 import { AtSign, Loader2, ArrowLeft } from 'lucide-react';
+import { Logo } from '../../../components/ui/logo';
 
 export default function ForgotPasswordPage() {
 	const [isPending, startTransition] = useTransition();
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
 			<div className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white dark:bg-zinc-900 p-6 shadow-xl transition-colors">
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
-					<Image src="/brand/logo-santillana-nuba.png" alt="Santillana Nuba" width={150} height={34} />
+					<Logo variant="combined" width={150} height={34} />
 				</div>
 
 				{/* Back button */}

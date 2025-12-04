@@ -1,7 +1,7 @@
 import { Instagram, Linkedin } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { socialLinks } from '../../lib/social';
+import { Logo } from '../ui/logo';
 
 export default function Footer() {
 	return (
@@ -11,9 +11,8 @@ export default function Footer() {
 				<div className='flex flex-col items-center gap-6 py-6 md:flex-row md:items-center md:justify-between md:py-8'>
 					{/* Logo */}
 					<div className='flex justify-center md:justify-start'>
-						<Image
-							src='/brand/logo-santilla.png'
-							alt='Santillana'
+						<Logo
+							variant='santillana'
 							width={140}
 							height={28}
 							className='h-7 w-auto'
@@ -57,10 +56,6 @@ export default function Footer() {
 							</a>
 						</div>
 					</div>
-				</div>
-				{/* Copyright - separado abajo */}
-				<div className='border-t border-zinc-100 dark:border-zinc-800 py-3 text-center transition-colors'>
-					<p className='text-sm text-zinc-500 dark:text-slate-500'>© Santillana.</p>
 				</div>
 			</div>
 		</footer>

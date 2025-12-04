@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import React, {
+	createContext,
+	useContext,
+	useEffect,
+	useState,
+	type ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -23,14 +29,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 		if (stored) {
 			setThemeState(stored);
 		} else {
-			const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+			const prefersDark = window.matchMedia(
+				'(prefers-color-scheme: dark)'
+			).matches;
 			setThemeState(prefersDark ? 'dark' : 'light');
 		}
 	}, []);
 
 	useEffect(() => {
 		if (!mounted) return;
-		
+
 		const root = document.documentElement;
 		if (theme === 'dark') {
 			root.classList.add('dark');
@@ -48,16 +56,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 		setThemeState(newTheme);
 	};
 
-	const contextValue = {
+	const contextValue: ThemeContextType = {
 		theme,
 		toggleTheme,
 		setTheme,
 	};
 
-	return (
-		<ThemeContext.Provider value={contextValue}>
-			{children}
-		</ThemeContext.Provider>
+	return React.createElement(
+		ThemeContext.Provider,
+		{ value: contextValue },
+		children
 	);
 }
 

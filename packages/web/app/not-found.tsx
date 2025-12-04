@@ -1,14 +1,13 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '../components/ui/button';
+import { Logo } from '../components/ui/logo';
 
 export default function NotFound() {
 	return (
 		<section className="flex min-h-[60vh] flex-col items-center justify-center py-16">
 			<div className="mb-6">
-				<Image
-					src="/brand/logo-santillana-nuba.png"
-					alt="Santillana Nuba"
+				<Logo
+					variant="combined"
 					width={180}
 					height={40}
 					className="h-10 w-auto"

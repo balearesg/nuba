@@ -51,7 +51,7 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				<div className="space-y-2">
-					<label htmlFor="name" className="text-sm font-medium text-zinc-900">
+					<label htmlFor="name" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
 						Nombre
 					</label>
 					<Input
@@ -64,7 +64,7 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 					/>
 				</div>
 				<div className="space-y-2">
-					<label htmlFor="surname" className="text-sm font-medium text-zinc-900">
+					<label htmlFor="surname" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
 						Apellido
 					</label>
 					<Input
@@ -77,7 +77,7 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 					/>
 				</div>
 				<div className="space-y-2">
-					<label htmlFor="password" className="text-sm font-medium text-zinc-900">
+					<label htmlFor="password" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
 						Contraseña
 					</label>
 					<Input
@@ -93,7 +93,7 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 					/>
 				</div>
 				<div className="space-y-2">
-					<label htmlFor="passwordConfirm" className="text-sm font-medium text-zinc-900">
+					<label htmlFor="passwordConfirm" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
 						Reingresar contraseña
 					</label>
 					<Input

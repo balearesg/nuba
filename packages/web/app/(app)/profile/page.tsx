@@ -21,12 +21,12 @@ export default async function ProfilePage() {
 		<PageTransition>
 			<div className="pt-24 md:pt-16 space-y-6">
 				<div className="space-y-2">
-					<div className="text-xs leading-[17px] text-zinc-400">
-						<span className="text-zinc-500">Mi Nuba</span>{' '}
-						<span className="text-zinc-400">|</span>{' '}
+					<div className="text-xs leading-[17px] text-zinc-400 dark:text-slate-400">
+						<span className="text-zinc-500 dark:text-slate-500">Mi Nuba</span>{' '}
+						<span className="text-zinc-400 dark:text-slate-600">|</span>{' '}
 						<span className="text-[#00AEB6]">Mi perfil</span>
 					</div>
-					<h1 className="text-xl font-bold leading-[28px] text-zinc-900">
+					<h1 className="text-xl font-bold leading-[28px] text-zinc-900 dark:text-slate-100 transition-colors">
 						Actualizá tu perfil
 					</h1>
 				</div>

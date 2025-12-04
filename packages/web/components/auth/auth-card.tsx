@@ -2,18 +2,18 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { loginAction, registerAction } from '../../app/actions/auth';
 import { AtSign, Lock, User, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Logo } from '../ui/logo';
 
 type TabId = 'register' | 'login';
 
 export default function AuthCard() {
-	const [tab, setTab] = useState<TabId>('register');
+	const [tab, setTab] = useState<TabId>('login');
 	const router = useRouter();
 
 	const onBackdropClick = () => {
@@ -42,17 +42,17 @@ export default function AuthCard() {
 			>
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
-					<Image src="/brand/logo-santillana-nuba.png" alt="Santillana Nuba" width={150} height={34} />
+					<Logo variant="nuba" width={150} height={34} />
 				</div>
 
 				{/* Tabs */}
 				<div className="mb-4 flex justify-center">
 					<div className="flex w-full items-center gap-1 rounded-full bg-[#dee0da] dark:bg-zinc-800 p-1 transition-colors">
-						<AuthTabButton id="register" active={tab === 'register'} onClick={() => setTab('register')}>
-							Registrarme
-						</AuthTabButton>
 						<AuthTabButton id="login" active={tab === 'login'} onClick={() => setTab('login')}>
 							Ingresar
+						</AuthTabButton>
+						<AuthTabButton id="register" active={tab === 'register'} onClick={() => setTab('register')}>
+							Registrarme
 						</AuthTabButton>
 					</div>
 				</div>
