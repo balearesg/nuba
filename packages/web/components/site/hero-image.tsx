@@ -25,12 +25,7 @@ export default function HeroImage({
 	}, [images.length, intervalMs]);
 
 	return (
-		<div
-			className={cn(
-				'relative w-full overflow-hidden bg-[#f5f9fa]',
-				className
-			)}
-		>
+		<div className={cn('relative w-full overflow-hidden', className)}>
 			<div className='relative w-full h-full min-h-[400px] md:min-h-[500px] lg:min-h-[600px]'>
 				{images.map((src, i) => (
 					<div
