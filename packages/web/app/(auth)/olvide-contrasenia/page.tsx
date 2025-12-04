@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
 			<div className="absolute inset-0 bg-black/40" onClick={onBackdropClick} />
 			<div className="pointer-events-none absolute inset-0 backdrop-blur-sm" />
 
-			<div className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl">
+			<div className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white dark:bg-zinc-900 p-6 shadow-xl transition-colors">
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
 					<Image src="/brand/logo-santillana-nuba.png" alt="Santillana Nuba" width={150} height={34} />
@@ -59,28 +59,28 @@ export default function ForgotPasswordPage() {
 				<button
 					type="button"
 					onClick={() => router.push('/auth')}
-					className="mb-4 flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900 transition-colors"
+					className="mb-4 flex items-center gap-2 text-sm text-zinc-600 dark:text-slate-300 hover:text-zinc-900 dark:hover:text-slate-100 transition-colors"
 				>
 					<ArrowLeft className="h-4 w-4" />
 					Volver a ingresar
 				</button>
 
 				{/* Title */}
-				<h1 className="mb-2 text-xl font-bold leading-[28px] text-zinc-900">
+				<h1 className="mb-2 text-xl font-bold leading-[28px] text-zinc-900 dark:text-slate-100 transition-colors">
 					¿Olvidaste tu contraseña?
 				</h1>
-				<p className="mb-6 text-sm text-zinc-600">
+				<p className="mb-6 text-sm text-zinc-600 dark:text-slate-300 transition-colors">
 					Ingresá tu correo electrónico y te enviaremos un enlace para recuperar tu contraseña.
 				</p>
 
 				{/* Form */}
 				<form action={handleSubmit} className="space-y-4">
 					<div className="space-y-2">
-						<label htmlFor="email" className="text-sm font-medium text-zinc-900">
+						<label htmlFor="email" className="text-sm font-medium text-zinc-900 dark:text-slate-100">
 							Correo electrónico
 						</label>
 						<div className="relative">
-							<AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+							<AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
 							<Input
 								id="email"
 								name="email"

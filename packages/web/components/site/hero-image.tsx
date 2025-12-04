@@ -46,8 +46,8 @@ export default function HeroImage({
 				))}
 
 				{/* Degradados suaves para unificar con el fondo y evitar cortes visibles */}
-				<div className='pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#f7faf9]' />
-				<div className='pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-t from-transparent to-white/60' />
+				<div className='pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#f7faf9] dark:to-[#0f1419] transition-colors' />
+				<div className='pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-t from-transparent to-white/60 dark:to-zinc-900/60 transition-colors' />
 			</div>
 		</div>
 	);

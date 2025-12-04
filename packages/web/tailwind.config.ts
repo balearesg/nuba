@@ -34,6 +34,15 @@ const config: Config = {
 			boxShadow: {
 				card: '0 10px 30px rgba(0,0,0,0.08)',
 			},
+			keyframes: {
+				float: {
+					'0%, 100%': { transform: 'translateY(0px)' },
+					'50%': { transform: 'translateY(-15px)' },
+				},
+			},
+			animation: {
+				float: 'float 4s ease-in-out infinite',
+			},
 		},
 	},
 	plugins: [animate],

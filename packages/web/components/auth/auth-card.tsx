@@ -38,7 +38,7 @@ export default function AuthCard() {
 				animate={{ opacity: 1, scale: 1 }}
 				exit={{ opacity: 0, scale: 0.95 }}
 				transition={{ duration: 0.2, ease: 'easeOut' }}
-				className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-xl"
+				className="relative z-10 w-[520px] max-w-[92vw] rounded-2xl bg-white dark:bg-zinc-900 p-6 shadow-xl transition-colors"
 			>
 				{/* Logo */}
 				<div className="mb-3 flex justify-center">
@@ -47,7 +47,7 @@ export default function AuthCard() {
 
 				{/* Tabs */}
 				<div className="mb-4 flex justify-center">
-					<div className="flex w-full items-center gap-1 rounded-full bg-[#dee0da] p-1">
+					<div className="flex w-full items-center gap-1 rounded-full bg-[#dee0da] dark:bg-zinc-800 p-1 transition-colors">
 						<AuthTabButton id="register" active={tab === 'register'} onClick={() => setTab('register')}>
 							Registrarme
 						</AuthTabButton>
@@ -81,8 +81,8 @@ function AuthTabButton({
 			className={cn(
 				'pointer-events-auto w-full rounded-full px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-none',
 				active
-					? 'bg-white text-zinc-800 shadow-sm'
-					: 'bg-transparent text-zinc-700 hover:text-zinc-900',
+					? 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-slate-100 shadow-sm'
+					: 'bg-transparent text-zinc-700 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-100',
 			)}
 			aria-selected={active}
 		>
@@ -107,7 +107,7 @@ function Field({
 	}, [icon]);
 	return (
 		<div className="relative">
-			<Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+			<Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
 			<Input className="pl-9" {...props} />
 		</div>
 	);
@@ -124,12 +124,12 @@ function RegisterForm() {
 
 	return (
 		<form action={handleSubmit} className="space-y-3">
-			<div className="text-xs font-medium text-zinc-600">Datos de ingreso</div>
-			<div className="text-[11px] text-zinc-500">Este será tu usuario para ingresar a la plataforma</div>
+			<div className="text-xs font-medium text-zinc-600 dark:text-slate-300">Datos de ingreso</div>
+			<div className="text-[11px] text-zinc-500 dark:text-slate-400">Este será tu usuario para ingresar a la plataforma</div>
 			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required disabled={isPending} />
 			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required disabled={isPending} />
 			<Field name="password2" icon="lock" placeholder="Volvé a ingresar tu clave" type="password" required disabled={isPending} />
-			<div className="pt-2 text-xs font-medium text-zinc-600">Datos personales</div>
+			<div className="pt-2 text-xs font-medium text-zinc-600 dark:text-slate-300">Datos personales</div>
 			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
 				<Field name="name" icon="user" placeholder="Ingresá tu nombre" required disabled={isPending} />
 				<Field name="surname" icon="user" placeholder="Ingresá tu apellido" required disabled={isPending} />

@@ -3,24 +3,13 @@
 import Image from 'next/image';
 import { useEffect, useState, useCallback } from 'react';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme';
 
 export default function ParallaxBackground() {
 	const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-	const [isDark, setIsDark] = useState(false);
+	const { theme } = useTheme();
 	const [isMobile, setIsMobile] = useState(false);
-
-	// Detectar tema dark/light
-	useEffect(() => {
-		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-		setIsDark(mediaQuery.matches);
-
-		const handleChange = (e: MediaQueryListEvent) => {
-			setIsDark(e.matches);
-		};
-
-		mediaQuery.addEventListener('change', handleChange);
-		return () => mediaQuery.removeEventListener('change', handleChange);
-	}, []);
+	const isDark = theme === 'dark';
 
 	// Detectar si es móvil
 	useEffect(() => {
@@ -67,12 +56,13 @@ export default function ParallaxBackground() {
 		<div
 			className={cn(
 				'pointer-events-none fixed inset-0 -z-10 overflow-hidden',
-				'opacity-30 transition-opacity duration-300'
+				'transition-opacity duration-300'
 			)}
 			aria-hidden="true"
 			style={{
 				width: '100vw',
 				height: '100vh',
+				opacity: isDark ? 0.3 : 1.0, // Opacidad máxima en modo light para máxima visibilidad
 			}}
 		>
 			<div
@@ -102,4 +92,3 @@ export default function ParallaxBackground() {
 		</div>
 	);
 }
-

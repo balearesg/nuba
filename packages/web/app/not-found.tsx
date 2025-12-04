@@ -15,14 +15,14 @@ export default function NotFound() {
 					priority
 				/>
 			</div>
-			<div className="w-full max-w-xl rounded-2xl bg-white p-8 text-center shadow-card">
+			<div className="w-full max-w-xl rounded-2xl bg-white dark:bg-zinc-900 p-8 text-center shadow-card transition-colors">
 				<div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
 					<span className="text-xl font-bold">404</span>
 				</div>
-				<h1 className="mb-2 font-[var(--font-heading)] text-2xl font-bold text-[#363150]">
+				<h1 className="mb-2 font-[var(--font-heading)] text-2xl font-bold text-[#363150] dark:text-slate-100 transition-colors">
 					Página no encontrada
 				</h1>
-				<p className="mb-6 text-sm text-zinc-600">
+				<p className="mb-6 text-sm text-zinc-600 dark:text-slate-300 transition-colors">
 					La nube no pudo encontrar el recurso solicitado. Es posible que el enlace haya cambiado o que la página ya no
 					esté disponible.
 				</p>

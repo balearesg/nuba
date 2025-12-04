@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { logoutAction } from '../../app/actions/auth';
+import { ThemeToggle } from '../ui/theme-toggle';
 
 export default function AppHeader({ userName }: { userName: string }) {
 	const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +23,7 @@ export default function AppHeader({ userName }: { userName: string }) {
 	}, []);
 
 	return (
-		<header className='fixed top-0 left-0 right-0 z-50 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md'>
+		<header className='fixed top-0 left-0 right-0 z-50 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/80 transition-colors'>
 			<div className='container flex h-14 items-center justify-between'>
 				<Link href='/dashboard' className='flex items-center gap-2'>
 					<Image
@@ -35,10 +36,11 @@ export default function AppHeader({ userName }: { userName: string }) {
 					/>
 				</Link>
 				<nav className='flex items-center gap-4 text-sm'>
+					<ThemeToggle />
 					<div className='relative' ref={dropdownRef}>
 						<button
 							onClick={() => setIsOpen(!isOpen)}
-							className='flex items-center gap-2 text-zinc-700 hover:text-zinc-900 transition-colors'
+							className='flex items-center gap-2 text-zinc-700 hover:text-zinc-900 dark:text-slate-300 dark:hover:text-slate-100 transition-colors'
 						>
 							<span className='font-medium'>{userName}</span>
 							<ChevronDown
@@ -46,10 +48,10 @@ export default function AppHeader({ userName }: { userName: string }) {
 							/>
 						</button>
 						{isOpen && (
-							<div className='absolute right-0 mt-2 w-48 rounded-lg bg-white border border-zinc-200 shadow-lg py-1 z-50'>
+							<div className='absolute right-0 mt-2 w-48 rounded-lg bg-white border border-zinc-200 shadow-lg py-1 z-50 dark:bg-zinc-900 dark:border-zinc-800 transition-colors'>
 								<Link
 									href='/profile'
-									className='block px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 transition-colors'
+									className='block px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:text-slate-300 dark:hover:bg-zinc-800 transition-colors'
 									onClick={() => setIsOpen(false)}
 								>
 									Mi perfil
@@ -57,7 +59,7 @@ export default function AppHeader({ userName }: { userName: string }) {
 								<form action={logoutAction}>
 									<button
 										type='submit'
-										className='w-full text-left px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 transition-colors flex items-center gap-2'
+										className='w-full text-left px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:text-slate-300 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2'
 									>
 										<LogOut className='h-4 w-4' />
 										Cerrar sesión
