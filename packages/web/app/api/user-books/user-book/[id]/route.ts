@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverRequest, ApiError } from '../../../../../lib/api/server-client';
+import { ApiError, serverRequest } from '../../../../../lib/api/server-client';
 
 /**
  * GET /api/user-books/user-book/:id
@@ -14,7 +14,7 @@ export async function GET(
 		const { id } = await params;
 
 		// Usar el endpoint que trae el libro con categorías y contenidos
-		const response = await serverRequest(`/api/v1/user-books/user-book/${id}`, {
+		const response = await serverRequest(`/api/v1/user-books/${id}`, {
 			method: 'GET',
 		});
 
@@ -38,11 +38,13 @@ export async function GET(
 			{
 				success: false,
 				error: {
-					message: error instanceof Error ? error.message : 'Error desconocido',
+					message:
+						error instanceof Error
+							? error.message
+							: 'Error desconocido',
 				},
 			},
 			{ status: 500 }
 		);
 	}
 }
-

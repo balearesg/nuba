@@ -37,7 +37,21 @@ async function getToken(): Promise<string | null> {
  * Response handler that checks for errors and throws ApiError if needed
  */
 async function handleResponse<T>(response: Response): Promise<T> {
+	const contentType = response.headers.get('content-type') || '';
 	const responseText = await response.text();
+	
+	// Check if response is HTML (usually means 404 or error page)
+	if (contentType.includes('text/html') || responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html')) {
+		const statusText = response.status === 404 
+			? 'Endpoint no encontrado. Verifica que el backend esté corriendo y el endpoint sea correcto.'
+			: `El servidor devolvió HTML en lugar de JSON (${response.status} ${response.statusText})`;
+		throw new ApiError(
+			statusText,
+			response.status,
+			'HTML_RESPONSE',
+			{ url: response.url, contentType }
+		);
+	}
 	
 	// Handle empty responses
 	if (!responseText.trim()) {
@@ -56,7 +70,8 @@ async function handleResponse<T>(response: Response): Promise<T> {
 	} catch (e) {
 		throw new ApiError(
 			`Invalid JSON response from server: ${responseText.substring(0, 100)}`,
-			response.status
+			response.status,
+			'INVALID_JSON'
 		);
 	}
 
