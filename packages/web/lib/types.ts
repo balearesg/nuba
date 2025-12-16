@@ -1,3 +1,16 @@
+/**
+ * Types from @nuba/shared
+ * Re-export shared types for convenience
+ */
+export type { IBook, ICreateBook, IUpdateBook, IBooksFilters } from '@nuba/shared';
+export type { IUserBook, ICreateUserBook, IUserBooksFilters } from '@nuba/shared';
+export type { ICode, ICreateCode, ICodesFilters } from '@nuba/shared';
+export type { IUsers, ICreateUsers, IUpdateUsers } from '@balearesg/jad-shared';
+
+/**
+ * Legacy types for backward compatibility
+ * These may not exist in the backend yet
+ */
 export type ExpirationType = 'none' | 'daysFromActivation' | 'endOfYear';
 
 export interface Chapter {
@@ -26,38 +39,12 @@ export interface Activity {
 	enabled: boolean;
 }
 
-export interface Book {
-	id: string;
-	title: string;
-	coverUrl: string;
-	series?: string;
-	chapters: Chapter[];
-	digitalContents?: DigitalContent[];
-	activities?: Activity[];
-	expiration?: { type: ExpirationType; days?: number };
-}
-
-export interface UserBook {
-	bookId: string;
-	activatedAt: string;
-	expiresAt?: string;
-}
-
-export interface User {
-	id: string;
-	email: string;
-	name: string;
-	surname: string;
-	passwordHash: string; // mock
-	books: UserBook[];
-}
-
-export interface ActivationCode {
-	code: string;
-	bookId: string;
-	expiration?: { type: ExpirationType; days?: number };
-	redeemedByUserId?: string;
-	redeemedAt?: string;
-}
+/**
+ * Type aliases for backward compatibility
+ * Use IBook from @nuba/shared instead
+ */
+export type Book = IBook;
+export type UserBook = IUserBook;
+export type User = IUsers;
 
 

@@ -1,17 +1,55 @@
+'use client';
+
+import { useMemo } from 'react';
 import BookGrid from '../../../components/books/book-grid';
+import BookCardSkeleton from '../../../components/books/book-card-skeleton';
 import AddBookForm from '../../../components/books/add-book-form';
-import { getSession } from '../../../lib/auth';
-import { getAllBooks, getUserById, listUserBooks } from '../../../lib/data';
+import { useAuth } from '../../../hooks/useAuth';
+import { useUserBooks } from '../../../hooks/useUserBooks';
+import type { IUserBook } from '@nuba/shared';
 
-export const dynamic = 'force-dynamic';
+export default function DashboardPage() {
+	const { user } = useAuth();
+	const { userBooks, loading: userBooksLoading, refresh } = useUserBooks(
+		user ? { userId: user.id } : undefined
+	);
 
-export default async function DashboardPage() {
-	const session = await getSession();
-	const userBooks = session ? listUserBooks(session.userId) : [];
-	const user = session ? getUserById(session.userId) : undefined;
-	const demoBooks = getAllBooks(); // fallback demo data
-	const booksCount = userBooks.length || demoBooks.length;
-	const displayBooks = userBooks.length ? userBooks : demoBooks;
+	// Extraer los libros desde userBooks (que contiene la relación user-book)
+	// Cada userBook tiene un book asociado
+	// Necesitamos mantener la referencia al userBook.id para la navegación
+	const books = useMemo(() => {
+		console.log('[Dashboard] userBooks:', userBooks, 'length:', userBooks?.length);
+		
+		if (!userBooks || userBooks.length === 0) {
+			console.log('[Dashboard] No hay userBooks');
+			return [];
+		}
+		
+		// Mapear userBooks a libros, manteniendo la referencia al userBookId
+		const mappedBooks = userBooks
+			.map((userBook: IUserBook, index: number) => {
+				console.log(`[Dashboard] Processing userBook ${index}:`, userBook);
+				// El backend retorna el book en la propiedad book
+				const book = (userBook as any).book;
+				if (!book) {
+					console.warn(`[Dashboard] userBook ${index} no tiene book:`, userBook);
+					return null;
+				}
+				// Agregar userBookId al book para la navegación
+				const mappedBook = {
+					...book,
+					userBookId: userBook.id, // ID de la relación user-book para usar en la navegación
+				};
+				console.log(`[Dashboard] Mapped book ${index}:`, mappedBook);
+				return mappedBook;
+			})
+			.filter(Boolean); // Filtrar valores nulos/undefined
+		
+		console.log('[Dashboard] Final books:', mappedBooks, 'count:', mappedBooks.length);
+		return mappedBooks;
+	}, [userBooks]);
+
+	const booksCount = books.length;
 
 	return (
 		<div className='space-y-8'>
@@ -24,7 +62,7 @@ export default async function DashboardPage() {
 
 			{/* Saludo */}
 			<h1 className='mt-20 pt-4 text-3xl font-bold text-zinc-900 dark:text-slate-100 md:mt-0 md:pt-0 transition-colors'>
-				Hola {user ? `${user.name} ${user.surname}` : 'Usuario'}
+				Hola {user ? `${user.names} ${user.lastNames || ''}`.trim() : 'Usuario'}
 			</h1>
 
 			{/* Sección Agregar libro digital */}
@@ -38,16 +76,28 @@ export default async function DashboardPage() {
 						en tu libro en papel.
 					</p>
 				</div>
-				<AddBookForm />
+				<AddBookForm onSuccess={refresh} />
 			</section>
 
 			{/* Sección Mis libros */}
 			<section className='space-y-4'>
 				<h2 className='text-lg font-semibold text-zinc-900 dark:text-slate-100 transition-colors'>
-					Mis libros ({booksCount} títulos)
+					Mis libros ({userBooksLoading ? '...' : `${booksCount} títulos`})
 				</h2>
 				{/* Grid horizontal de libros con animación fadeIn */}
-				<BookGrid books={displayBooks} />
+				{userBooksLoading ? (
+					<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+						{Array.from({ length: 5 }).map((_, index) => (
+							<BookCardSkeleton key={index} />
+						))}
+					</div>
+				) : booksCount > 0 ? (
+					<BookGrid books={books as any} />
+				) : (
+					<p className='text-zinc-500 dark:text-zinc-400'>
+						No tienes libros activados aún.
+					</p>
+				)}
 			</section>
 		</div>
 	);

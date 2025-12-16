@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
-import { logoutAction } from '../../app/actions/auth';
+import { useAuth } from '../../hooks/useAuth';
 import { ThemeToggle } from '../ui/theme-toggle';
 import { Logo } from '../ui/logo';
 
 export default function AppHeader({ userName }: { userName: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const { logout } = useAuth();
 
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
@@ -55,15 +56,17 @@ export default function AppHeader({ userName }: { userName: string }) {
 								>
 									Mi perfil
 								</Link>
-								<form action={logoutAction}>
-									<button
-										type='submit'
-										className='w-full text-left px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:text-slate-300 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2'
-									>
-										<LogOut className='h-4 w-4' />
-										Cerrar sesión
-									</button>
-								</form>
+								<button
+									type='button'
+									onClick={() => {
+										logout();
+										setIsOpen(false);
+									}}
+									className='w-full text-left px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:text-slate-300 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2'
+								>
+									<LogOut className='h-4 w-4' />
+									Cerrar sesión
+								</button>
 							</div>
 						)}
 					</div>

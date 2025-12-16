@@ -37,9 +37,10 @@ export default function BookGrid({ books }: { books: Book[] }) {
 				>
 					<BookCard
 						id={book.id}
-						title={book.title}
-						coverUrl={book.coverUrl}
-						series={book.series}
+						title={book.name}
+						coverUrl={book.coverImg || ''}
+						series={(book as any).seriesName || undefined}
+						userBookId={(book as any).userBookId}
 					/>
 				</div>
 			))}

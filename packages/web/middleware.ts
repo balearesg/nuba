@@ -1,10 +1,9 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { getSession } from './lib/auth';
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
 	const { pathname } = req.nextUrl;
-	const session = req.cookies.get('nuba_session')?.value;
-	const isAuthed = Boolean(session);
 
 	// Rutas públicas que no requieren autenticación
 	const publicRoutes = ['/', '/auth', '/olvide-contrasenia'];
@@ -12,25 +11,30 @@ export function middleware(req: NextRequest) {
 		pathname === route || pathname.startsWith(`${route}/`)
 	);
 
-	// Si la ruta es pública, permitir acceso
+	// Si la ruta es pública, permitir acceso siempre
 	if (isPublicRoute) {
-		// Si está autenticado y trata de acceder a /auth, redirigir al dashboard
-		if (pathname === '/auth' && isAuthed) {
-			const url = req.nextUrl.clone();
-			url.pathname = '/dashboard';
-			return NextResponse.redirect(url);
-		}
 		return NextResponse.next();
 	}
 
-	// Todas las demás rutas requieren autenticación
-	if (!isAuthed) {
+	// Para rutas protegidas, validar la sesión
+	try {
+		const session = await getSession();
+		
+		// Si no hay sesión válida, redirigir a /auth
+		if (!session) {
+			const url = req.nextUrl.clone();
+			url.pathname = '/auth';
+			return NextResponse.redirect(url);
+		}
+
+		// Si hay sesión válida, permitir acceso
+		return NextResponse.next();
+	} catch (error) {
+		// Si hay error al validar la sesión, redirigir a /auth
 		const url = req.nextUrl.clone();
 		url.pathname = '/auth';
 		return NextResponse.redirect(url);
 	}
-
-	return NextResponse.next();
 }
 
 export const config = {

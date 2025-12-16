@@ -1,8 +1,8 @@
 import { getSession } from '../../../lib/auth';
-import { getUserById } from '../../../lib/data';
 import UpdateProfileForm from './update-profile-form';
 import { redirect } from 'next/navigation';
 import PageTransition from '../../../components/ui/page-transition';
+import { serverRequest } from '../../../lib/api/server-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,26 @@ export default async function ProfilePage() {
 		redirect('/auth');
 	}
 
-	const user = getUserById(session.userId);
+	// Obtener datos del usuario desde el endpoint /me
+	let user;
+	try {
+		const response = await serverRequest<{
+			user: {
+				id: string;
+				email: string;
+				names: string;
+				lastNames?: string;
+				[key: string]: unknown;
+			};
+		}>('/api/v1/auth/user/me', {
+			method: 'GET',
+		});
+		user = response.user;
+	} catch (error) {
+		console.error('Error fetching user:', error);
+		redirect('/auth');
+	}
+
 	if (!user) {
 		redirect('/auth');
 	}
@@ -31,7 +50,7 @@ export default async function ProfilePage() {
 					</h1>
 				</div>
 				<div className="w-full p-6 md:p-6">
-					<UpdateProfileForm defaultName={user.name} defaultSurname={user.surname} />
+					<UpdateProfileForm defaultName={user.names || ''} defaultSurname={user.lastNames || ''} />
 				</div>
 			</div>
 		</PageTransition>

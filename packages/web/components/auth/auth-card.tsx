@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { loginAction, registerAction } from '../../app/actions/auth';
+import { useAuth } from '../../hooks/useAuth';
 import { AtSign, Lock, User, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Logo } from '../ui/logo';
+import { loginAction, registerAction } from '../../app/actions/auth';
 
 type TabId = 'register' | 'login';
 
@@ -17,7 +18,8 @@ export default function AuthCard() {
 	const router = useRouter();
 
 	const onBackdropClick = () => {
-		const hasSession = document.cookie.includes('nuba_session=');
+		// Check for refreshToken cookie (set by backend after login)
+		const hasSession = document.cookie.includes('refreshToken=');
 		router.push(hasSession ? '/dashboard' : '/');
 	};
 
@@ -115,15 +117,38 @@ function Field({
 
 function RegisterForm() {
 	const [isPending, startTransition] = useTransition();
+	const [error, setError] = useState<string | null>(null);
+	const router = useRouter();
 
 	const handleSubmit = async (formData: FormData) => {
+		setError(null);
 		startTransition(async () => {
-			await registerAction(formData);
+			const result = await registerAction(formData);
+			if (result.success) {
+				// Limpiar cualquier token anterior antes de guardar el nuevo
+				if (typeof window !== 'undefined') {
+					localStorage.removeItem('nuba_token');
+					// Guardar token en localStorage si viene en la respuesta
+					if (result.token) {
+						localStorage.setItem('nuba_token', result.token);
+						console.log('[RegisterForm] Token saved to localStorage from Server Action');
+					}
+				}
+				router.push('/dashboard');
+				router.refresh();
+			} else {
+				setError(result.error || 'Error al registrarse');
+			}
 		});
 	};
 
 	return (
 		<form action={handleSubmit} className="space-y-3">
+			{error && (
+				<div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-600 dark:text-red-400">
+					{error}
+				</div>
+			)}
 			<div className="text-xs font-medium text-zinc-600 dark:text-slate-300">Datos de ingreso</div>
 			<div className="text-[11px] text-zinc-500 dark:text-slate-400">Este será tu usuario para ingresar a la plataforma</div>
 			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required disabled={isPending} />
@@ -150,15 +175,38 @@ function RegisterForm() {
 
 function LoginForm() {
 	const [isPending, startTransition] = useTransition();
+	const [error, setError] = useState<string | null>(null);
+	const router = useRouter();
 
 	const handleSubmit = async (formData: FormData) => {
+		setError(null);
 		startTransition(async () => {
-			await loginAction(formData);
+			const result = await loginAction(formData);
+			if (result.success) {
+				// Limpiar cualquier token anterior antes de guardar el nuevo
+				if (typeof window !== 'undefined') {
+					localStorage.removeItem('nuba_token');
+					// Guardar token en localStorage si viene en la respuesta
+					if (result.token) {
+						localStorage.setItem('nuba_token', result.token);
+						console.log('[LoginForm] Token saved to localStorage from Server Action');
+					}
+				}
+				router.push('/dashboard');
+				router.refresh();
+			} else {
+				setError(result.error || 'Error al iniciar sesión');
+			}
 		});
 	};
 
 	return (
 		<form action={handleSubmit} className="space-y-3">
+			{error && (
+				<div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-600 dark:text-red-400">
+					{error}
+				</div>
+			)}
 			<Field name="email" icon="mail" placeholder="Ingresá tu correo electrónico" type="email" required disabled={isPending} />
 			<Field name="password" icon="lock" placeholder="Ingresá tu contraseña" type="password" required disabled={isPending} />
 			<div className="flex items-center justify-end">

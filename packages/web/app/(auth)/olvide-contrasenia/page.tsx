@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
-import { recoverAction } from '../../../app/actions/auth';
+import { recoverAction } from '../../actions/auth';
 import { AtSign, Loader2, ArrowLeft } from 'lucide-react';
 import { Logo } from '../../../components/ui/logo';
 

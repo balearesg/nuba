@@ -1,13 +1,40 @@
-import { getSession } from '../../lib/auth';
-import { getUserById } from '../../lib/data';
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import AppHeader from '../../components/site/app-header';
 import Footer from '../../components/site/footer';
 import PageTransition from '../../components/ui/page-transition';
+import { useAuth } from '../../hooks/useAuth';
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-	const session = await getSession();
-	const user = session ? getUserById(session.userId) : undefined;
-	const userName = user ? `${user.name} ${user.surname}` : 'Usuario';
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+	const { user, loading } = useAuth();
+	const router = useRouter();
+
+	// Redirigir a /auth si no hay usuario autenticado
+	useEffect(() => {
+		if (!loading && !user) {
+			router.push('/auth');
+		}
+	}, [user, loading, router]);
+
+	const userName = user 
+		? `${user.names || ''} ${user.lastNames || ''}`.trim() || 'Usuario'
+		: 'Usuario';
+
+	// Mostrar loading mientras se verifica la autenticación
+	if (loading) {
+		return (
+			<div className="flex min-h-screen items-center justify-center">
+				<div className="text-zinc-600 dark:text-zinc-400">Cargando...</div>
+			</div>
+		);
+	}
+
+	// No renderizar nada si no hay usuario (se redirigirá)
+	if (!user) {
+		return null;
+	}
 
 	return (
 		<div className="flex min-h-screen flex-col">

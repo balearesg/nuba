@@ -135,18 +135,17 @@ export default function BookStack({ books }: { books: Book[] }) {
 					}}
 					className="flex-shrink-0"
 				>
-					<Link href={`/libro/${book.id}`}>
+					<Link href={`/libro/${(book as any).userBookId || book.id}`}>
 						<Card className="overflow-hidden rounded-lg transition-shadow hover:shadow-2xl">
 							<div className="aspect-[3/4] w-[180px]">
 								<img
-									src={book.coverUrl}
-									alt={book.title}
+									src={book.coverImg || ''}
+									alt={book.name}
 									className="h-full w-full object-cover"
 								/>
 							</div>
 							<CardContent className="space-y-1 p-3">
-								<div className="line-clamp-2 text-sm font-medium">{book.title}</div>
-								{book.series ? <div className="text-xs text-zinc-500">{book.series}</div> : null}
+								<div className="line-clamp-2 text-sm font-medium">{book.name}</div>
 							</CardContent>
 						</Card>
 					</Link>

@@ -1,45 +1,157 @@
-import { notFound } from 'next/navigation';
-import { getBook } from '../../../../../../lib/data';
-import { Activity, Chapter, DigitalContent } from '../../../../../../lib/types';
+'use client';
 
-interface ContentViewerPageProps {
-	params: {
-		id: string;
-		contentId: string;
-	};
-}
+import { useParams } from 'next/navigation';
+import { useUserBook } from '../../../../../../hooks/useUserBook';
+import { useState, useEffect } from 'react';
+import type { Chapter, DigitalContent } from '../../../../../../lib/types';
 
-export default function ContentViewerPage({ params }: ContentViewerPageProps) {
-	const book = getBook(params.id);
-	if (!book) return notFound();
-
-	// Buscar el contenido en chapters, digitalContents o activities
-	let content: Chapter | DigitalContent | Activity | undefined;
-	let contentType: 'chapter' | 'digital' | 'activity' | undefined;
-
-	// Buscar en chapters
-	content = book.chapters.find((c) => c.id === params.contentId);
-	if (content) {
-		contentType = 'chapter';
+export default function ContentViewerPage() {
+	const params = useParams();
+	const id = typeof params.id === 'string' ? params.id : undefined;
+	const contentId = typeof params.contentId === 'string' ? params.contentId : undefined;
+	// Validar que tengamos los parámetros necesarios
+	if (!id || !contentId) {
+		return (
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+				<div className='text-center'>
+					<h1 className='text-xl font-bold text-zinc-900 mb-2'>
+						Parámetros inválidos
+					</h1>
+					<p className='text-zinc-600'>
+						No se pudo obtener el ID del libro o del contenido.
+					</p>
+				</div>
+			</div>
+		);
 	}
 
-	// Buscar en digitalContents
-	if (!content && book.digitalContents) {
-		content = book.digitalContents.find((dc) => dc.id === params.contentId);
-		if (content) {
-			contentType = 'digital';
+	const { book, userBook, loading: bookLoading } = useUserBook(id);
+	const [content, setContent] = useState<any>(null);
+	const [contentType, setContentType] = useState<'chapter' | 'digital' | 'activity' | undefined>(undefined);
+	const [loading, setLoading] = useState(true);
+
+	useEffect(() => {
+		async function fetchContent() {
+			if (!book || !userBook || !id || !contentId) {
+				setLoading(false);
+				return;
+			}
+
+			try {
+				// Extraer contenido desde el book (que puede incluir booksCategories)
+				const bookData = book as any;
+				
+				// Buscar el contenido en booksCategories (estructura de la API)
+				let foundContent: any = null;
+				
+				if (bookData.booksCategories && Array.isArray(bookData.booksCategories)) {
+					for (const bookCategory of bookData.booksCategories) {
+						if (bookCategory.content && Array.isArray(bookCategory.content)) {
+							foundContent = bookCategory.content.find(
+								(c: any) => c.id === contentId || c.contentId === contentId
+							);
+							if (foundContent) break;
+						}
+					}
+				}
+				
+				// Si no se encuentra en booksCategories, buscar en categories (estructura alternativa)
+				if (!foundContent) {
+					const userBookData = userBook as any;
+					const userBookBookData = userBookData.book || userBookData;
+					
+					if (userBookBookData.categories && Array.isArray(userBookBookData.categories)) {
+						for (const category of userBookBookData.categories) {
+							if (category.content && Array.isArray(category.content)) {
+								foundContent = category.content.find(
+									(c: any) => c.id === contentId || c.contentId === contentId
+								);
+								if (foundContent) break;
+							}
+						}
+					}
+				}
+				
+				// Si no se encuentra en categorías, buscar en contenido directo
+				if (!foundContent && bookData.content && Array.isArray(bookData.content)) {
+					foundContent = bookData.content.find(
+						(c: any) => c.id === contentId || c.contentId === contentId
+					);
+				}
+				
+				if (foundContent) {
+					setContent(foundContent);
+					// Determinar el tipo basado en el contentType o tipo del contenido
+					const type = foundContent.contentType || foundContent.type || 'digital';
+					setContentType(type as 'chapter' | 'digital' | 'activity');
+					setLoading(false);
+					return;
+				}
+
+				// Si no se encuentra, buscar en la estructura del libro como fallback
+				const bookDataFallback = book as any;
+				const chapters = bookDataFallback.chapters || [];
+				const digitalContents = bookDataFallback.digitalContents || [];
+				const activities = bookDataFallback.activities || [];
+
+				let foundContentFallback = chapters.find((c: any) => c.id === contentId);
+				if (foundContentFallback) {
+					setContent(foundContentFallback);
+					setContentType('chapter');
+					setLoading(false);
+					return;
+				}
+
+				foundContentFallback = digitalContents.find((dc: any) => dc.id === contentId);
+				if (foundContentFallback) {
+					setContent(foundContentFallback);
+					setContentType('digital');
+					setLoading(false);
+					return;
+				}
+
+				foundContentFallback = activities.find((a: any) => a.id === contentId);
+				if (foundContentFallback) {
+					setContent(foundContentFallback);
+					setContentType('activity');
+					setLoading(false);
+					return;
+				}
+
+				setContent(null);
+				setLoading(false);
+			} catch (error) {
+				console.error('Error fetching content:', error);
+				setContent(null);
+				setLoading(false);
+			}
 		}
+
+		fetchContent();
+	}, [book, userBook, id, contentId]);
+
+	if (bookLoading || loading) {
+		return (
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+				<p className='text-zinc-600'>Cargando contenido...</p>
+			</div>
+		);
 	}
 
-	// Buscar en activities
-	if (!content && book.activities) {
-		content = book.activities.find((a) => a.id === params.contentId);
-		if (content) {
-			contentType = 'activity';
-		}
+	if (!content || !contentType) {
+		return (
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+				<div className='text-center'>
+					<h1 className='text-xl font-bold text-zinc-900 mb-2'>
+						Contenido no encontrado
+					</h1>
+					<p className='text-zinc-600'>
+						El contenido solicitado no está disponible.
+					</p>
+				</div>
+			</div>
+		);
 	}
-
-	if (!content || !contentType) return notFound();
 
 	// Determinar si es PDF, video o audio basado en el tipo de contenido
 	let isPDF = false;

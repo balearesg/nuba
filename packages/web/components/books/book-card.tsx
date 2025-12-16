@@ -6,14 +6,19 @@ export default function BookCard({
 	title,
 	coverUrl,
 	series,
+	userBookId,
 }: {
 	id: string;
 	title: string;
 	coverUrl: string;
 	series?: string;
+	userBookId?: string; // ID de la relación user-book (prioritario sobre id)
 }) {
+	// Usar userBookId si está disponible, sino usar id (bookId)
+	const navigationId = userBookId || id;
+	
 	return (
-		<Link href={`/libro/${id}`} className="block group">
+		<Link href={`/libro/${navigationId}`} className="block group">
 			<Card className="overflow-hidden rounded-lg transition-transform duration-300 ease-out md:hover:scale-105">
 				<div className="aspect-[3/4] w-full overflow-hidden bg-zinc-100">
 					<img

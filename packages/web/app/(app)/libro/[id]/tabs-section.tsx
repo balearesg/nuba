@@ -1,32 +1,83 @@
 'use client';
 
 import { gsap } from 'gsap';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { Book } from '../../../../lib/types';
 import TabContentItem from './tab-content-item';
+import type { IUserBook } from '@nuba/shared';
 
-type TabId = 'book' | 'digital' | 'activities';
+interface BookCategory {
+	id: string;
+	bookId: string;
+	categoryId: string | null;
+	category: {
+		id: string;
+		title: string | null;
+		description: string | null;
+		active: boolean;
+		coverImg: string | null;
+	} | null;
+	content: Array<{
+		id: string;
+		bookCategoryId: string | null;
+		contentTypeId: string | null;
+		name: string;
+		title: string | null;
+		description: string | null;
+		active: boolean;
+		thumbnailImg: string | null;
+		url: string | null;
+	}>;
+}
 
 interface TabsSectionProps {
 	book: Book;
+	userBook?: IUserBook | null; // UserBook completo con categorías y contenidos
 }
 
-export default function TabsSection({ book }: TabsSectionProps) {
+export default function TabsSection({ book, userBook }: TabsSectionProps) {
 	const tabsRef = useRef<HTMLDivElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
-	const [activeTab, setActiveTab] = useState<TabId>('book');
+	const [activeTabId, setActiveTabId] = useState<string | null>(null);
 	const [isTransitioning, setIsTransitioning] = useState(false);
 
-	// Validar que el libro tenga datos
-	if (!book) {
-		return (
-			<div className='py-8 text-center'>
-				<p className='text-sm text-zinc-500'>
-					Error al cargar el libro.
-				</p>
-			</div>
-		);
-	}
+	// Extraer categorías desde el libro
+	const categories = useMemo(() => {
+		if (!book) return [];
+		
+		const bookData = book as any;
+		const booksCategories = bookData.booksCategories || [];
+		
+		// Filtrar solo categorías que tengan contenido o que estén activas
+		return booksCategories.filter((cat: BookCategory) => {
+			// Incluir si tiene contenido activo
+			if (cat.content && cat.content.length > 0) {
+				const hasActiveContent = cat.content.some((c: any) => c.active !== false);
+				if (hasActiveContent) return true;
+			}
+			// O si la categoría está activa
+			if (cat.category && cat.category.active) return true;
+			return false;
+		});
+	}, [book]);
+
+	// Establecer la primera categoría como activa por defecto
+	useEffect(() => {
+		if (categories.length > 0 && !activeTabId) {
+			setActiveTabId(categories[0].id);
+		}
+	}, [categories, activeTabId]);
+
+		// Validar que el libro tenga datos
+		if (!book) {
+			return (
+				<div className='py-8 text-center'>
+					<p className='text-sm text-zinc-500 dark:text-zinc-400'>
+						Error al cargar el libro.
+					</p>
+				</div>
+			);
+		}
 
 	const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
 		if (tabsRef.current) {
@@ -35,8 +86,8 @@ export default function TabsSection({ book }: TabsSectionProps) {
 		}
 	};
 
-	const handleTabChange = (tabId: TabId) => {
-		if (tabId === activeTab || isTransitioning) return;
+	const handleTabChange = (categoryId: string) => {
+		if (categoryId === activeTabId || isTransitioning) return;
 
 		setIsTransitioning(true);
 
@@ -47,7 +98,7 @@ export default function TabsSection({ book }: TabsSectionProps) {
 				duration: 0.2,
 				ease: 'power2.in',
 				onComplete: () => {
-					setActiveTab(tabId);
+					setActiveTabId(categoryId);
 					// Fade in después de cambiar el contenido
 					setTimeout(() => {
 						if (contentRef.current) {
@@ -69,140 +120,77 @@ export default function TabsSection({ book }: TabsSectionProps) {
 	};
 
 	const renderContent = () => {
-		switch (activeTab) {
-			case 'book':
-				const enabledChapters = (book.chapters || []).filter(
-					(c) => c.enabled
-				);
-				if (enabledChapters.length === 0) {
-					return (
-						<div className='py-8 text-center'>
-							<p className='text-sm text-zinc-500'>
-								No hay capítulos disponibles.
-							</p>
-						</div>
-					);
-				}
-				return (
-					<ul className='divide-y divide-zinc-200'>
-						{enabledChapters.map((c, i) => {
-							const chapterMatch = c.title.match(
-								/^Capítulo (\d+):\s*(.+)$/
-							);
-							const isIndex = c.title
-								.toLowerCase()
-								.includes('índice');
-							let indexMatch = null;
-							if (isIndex) {
-								indexMatch = c.title.match(/^Índice:\s*(.+)$/i);
-							}
-
-							let formattedTitle;
-							if (isIndex && indexMatch) {
-								formattedTitle = (
-									<>
-										<span className='font-semibold'>
-											Índice:
-										</span>{' '}
-										{indexMatch[1]}
-									</>
-								);
-							} else if (isIndex) {
-								formattedTitle = (
-									<>
-										<span className='font-semibold'>
-											Índice:
-										</span>{' '}
-										Índice
-									</>
-								);
-							} else if (chapterMatch) {
-								formattedTitle = (
-									<>
-										<span className='font-semibold'>
-											Capítulo {chapterMatch[1]}:
-										</span>{' '}
-										{chapterMatch[2]}
-									</>
-								);
-							} else {
-								formattedTitle = (
-									<>
-										<span className='font-semibold'>
-											Capítulo {i + 1}:
-										</span>{' '}
-										{c.title}
-									</>
-								);
-							}
-
-							return (
-								<TabContentItem
-									key={c.id}
-									id={c.id}
-									bookId={book.id}
-									title={formattedTitle}
-								/>
-							);
-						})}
-					</ul>
-				);
-			case 'digital':
-				const enabledDigitalContents = (
-					book.digitalContents || []
-				).filter((c) => c.enabled);
-				if (enabledDigitalContents.length === 0) {
-					return (
-						<div className='py-8 text-center'>
-							<p className='text-sm text-zinc-500'>
-								No hay contenidos digitales disponibles.
-							</p>
-						</div>
-					);
-				}
-				return (
-					<ul className='divide-y divide-zinc-200'>
-						{enabledDigitalContents.map((content) => (
-							<TabContentItem
-								key={content.id}
-								id={content.id}
-								bookId={book.id}
-								title={content.title}
-								description={content.description}
-							/>
-						))}
-					</ul>
-				);
-			case 'activities':
-				const enabledActivities = (book.activities || []).filter(
-					(a) => a.enabled
-				);
-				if (enabledActivities.length === 0) {
-					return (
-						<div className='py-8 text-center'>
-							<p className='text-sm text-zinc-500'>
-								No hay actividades disponibles.
-							</p>
-						</div>
-					);
-				}
-				return (
-					<ul className='divide-y divide-zinc-200'>
-						{enabledActivities.map((activity) => (
-							<TabContentItem
-								key={activity.id}
-								id={activity.id}
-								bookId={book.id}
-								title={activity.title}
-								description={activity.description}
-							/>
-						))}
-					</ul>
-				);
-			default:
-				return null;
+		if (!activeTabId || categories.length === 0) {
+			return (
+				<div className='py-8 text-center'>
+					<p className='text-sm text-zinc-500 dark:text-zinc-400'>
+						No hay categorías disponibles.
+					</p>
+				</div>
+			);
 		}
+
+		// Encontrar la categoría activa
+		const activeCategory = categories.find((cat) => cat.id === activeTabId);
+		
+		if (!activeCategory) {
+			return (
+				<div className='py-8 text-center'>
+					<p className='text-sm text-zinc-500 dark:text-zinc-400'>
+						Categoría no encontrada.
+					</p>
+				</div>
+			);
+		}
+
+		// Obtener el contenido de la categoría activa
+		const categoryContent = activeCategory.content || [];
+		
+		// Filtrar solo contenido activo
+		const activeContent = categoryContent.filter((c: any) => c.active !== false);
+
+		if (activeContent.length === 0) {
+			return (
+				<div className='py-8 text-center'>
+					<p className='text-sm text-zinc-500 dark:text-zinc-400'>
+						No hay contenidos disponibles en esta categoría.
+					</p>
+				</div>
+			);
+		}
+
+		return (
+			<ul className='divide-y divide-zinc-200 dark:divide-zinc-700'>
+				{activeContent.map((content: any) => {
+					const contentId = content.id;
+					const contentTitle = content.title || content.name || 'Sin título';
+					const contentUrl = content.url || null;
+					
+					return (
+						<TabContentItem
+							key={contentId}
+							id={contentId}
+							bookId={book.id}
+							title={contentTitle}
+							description={content.description}
+							url={contentUrl}
+						/>
+					);
+				})}
+			</ul>
+		);
 	};
+
+	// Si no hay categorías, mostrar mensaje
+	if (categories.length === 0) {
+		return (
+			<div className='py-8 text-center'>
+				<p className='text-sm text-zinc-500 dark:text-zinc-400'>
+					No hay categorías disponibles para este libro.
+				</p>
+			</div>
+		);
+	}
 
 	return (
 		<>
@@ -216,36 +204,25 @@ export default function TabsSection({ book }: TabsSectionProps) {
 					WebkitOverflowScrolling: 'touch',
 				}}
 			>
-				<button
-					onClick={() => handleTabChange('book')}
-					className={`shrink-0 rounded-[8px] px-4 py-2 text-sm font-medium leading-[18px] transition-colors ${
-						activeTab === 'book'
-							? 'bg-brand text-white'
-							: 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'
-					}`}
-				>
-					Mi libro digital
-				</button>
-				<button
-					onClick={() => handleTabChange('digital')}
-					className={`shrink-0 rounded-[8px] px-4 py-2 text-sm font-medium leading-[18px] transition-colors ${
-						activeTab === 'digital'
-							? 'bg-brand text-white'
-							: 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'
-					}`}
-				>
-					Contenidos digitales
-				</button>
-				<button
-					onClick={() => handleTabChange('activities')}
-					className={`shrink-0 rounded-[8px] px-4 py-2 text-sm font-medium leading-[18px] transition-colors ${
-						activeTab === 'activities'
-							? 'bg-brand text-white'
-							: 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'
-					}`}
-				>
-					Actividades
-				</button>
+				{categories.map((category) => {
+					// Usar el título de la categoría si está disponible, sino usar un título por defecto
+					const categoryTitle = category.category?.title || `Categoría ${category.id.slice(0, 8)}`;
+					const isActive = category.id === activeTabId;
+					
+					return (
+						<button
+							key={category.id}
+							onClick={() => handleTabChange(category.id)}
+							className={`shrink-0 rounded-[8px] px-4 py-2 text-sm font-medium leading-[18px] transition-colors ${
+								isActive
+									? 'bg-brand text-white'
+									: 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[rgb(24_24_27/0.8)] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+							}`}
+						>
+							{categoryTitle}
+						</button>
+					);
+				})}
 			</div>
 			<div ref={contentRef} className='opacity-100'>
 				{renderContent()}

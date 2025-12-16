@@ -1,23 +1,25 @@
 'use server';
 
 import { z } from 'zod';
-import { activateCodeForUser } from '../../lib/data';
+import { apiClient, ApiError } from '../../lib/api/client';
 import { getSession } from '../../lib/auth';
 import { revalidatePath } from 'next/cache';
 
 const codeSchema = z.object({
-	code: z.string().min(6, 'El código debe tener al menos 6 caracteres'),
+	code: z.string().min(1, 'El código es requerido'),
 });
 
 export async function activateCodeAction(formData: FormData): Promise<{ success: boolean; error?: string }> {
 	const data = Object.fromEntries(formData) as Record<string, string>;
 	const parsed = codeSchema.safeParse({ code: data.code });
+	
 	if (!parsed.success) {
 		return {
 			success: false,
 			error: parsed.error.errors[0]?.message || 'El código ingresado no es válido',
 		};
 	}
+
 	const session = await getSession();
 	if (!session) {
 		return {
@@ -25,15 +27,34 @@ export async function activateCodeAction(formData: FormData): Promise<{ success:
 			error: 'Debes iniciar sesión para agregar libros',
 		};
 	}
-	const result = activateCodeForUser(session.userId, parsed.data.code);
-	if (!result.ok) {
+
+	try {
+		// Activate code by creating a user-book relationship
+		const result = await apiClient.createUserBook({
+			code: parsed.data.code,
+		});
+
+		if (result.status) {
+			revalidatePath('/dashboard');
+			return { success: true };
+		} else {
+			return {
+				success: false,
+				error: result.message || 'No se pudo agregar el libro. Verificá que el código sea correcto.',
+			};
+		}
+	} catch (error) {
+		if (error instanceof ApiError) {
+			return {
+				success: false,
+				error: error.message || 'No se pudo agregar el libro. Verificá que el código sea correcto.',
+			};
+		}
 		return {
 			success: false,
-			error: result.error || 'No se pudo agregar el libro. Verificá que el código sea correcto.',
+			error: 'Error al activar el código. Por favor, intenta nuevamente.',
 		};
 	}
-	revalidatePath('/dashboard');
-	return { success: true };
 }
 
 

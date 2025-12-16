@@ -1,18 +1,22 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
-import { activateCodeAction } from '../../app/actions/books';
+import { useCreateCode } from '../../hooks/useCode';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { cn } from '../../lib/utils';
 
-export default function AddBookForm() {
+interface AddBookFormProps {
+	onSuccess?: () => void;
+}
+
+export default function AddBookForm({ onSuccess }: AddBookFormProps) {
 	const [code, setCode] = useState('');
 	const [error, setError] = useState<string | null>(null);
-	const [isPending, startTransition] = useTransition();
+	const { createCode, loading: isPending } = useCreateCode();
 	const router = useRouter();
 
 	const isCodeValid = code.trim().length > 3;
@@ -26,19 +30,19 @@ export default function AddBookForm() {
 			return;
 		}
 
-		startTransition(async () => {
-			const formData = new FormData();
-			formData.append('code', code.trim());
-			const result = await activateCodeAction(formData);
-			
-			if (result.success) {
-				setCode('');
-				setError(null);
-				router.refresh();
-			} else {
-				setError(result.error || 'No se pudo agregar el libro. Verificá que el código sea correcto.');
+		const result = await createCode({ code: code.trim() });
+		
+		if (result.success) {
+			setCode('');
+			setError(null);
+			// Refrescar la lista de libros
+			if (onSuccess) {
+				onSuccess();
 			}
-		});
+			router.refresh();
+		} else {
+			setError(result.error || 'No se pudo agregar el libro. Verificá que el código sea correcto.');
+		}
 	};
 
 	return (
