@@ -17,6 +17,7 @@
 		"@hookform/resolvers": "^3.3.4",
 		"@nuba/shared": "workspace:*",
 		"class-variance-authority": "^0.7.0",
+		"zod": "^3.23.8",
 		"clsx": "^2.1.0",
 		"framer-motion": "^11.0.0",
 		"gsap": "^3.13.0",

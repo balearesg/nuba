@@ -5,6 +5,8 @@ const nextConfig = {
 	images: {
 		unoptimized: false, // Vercel optimiza imágenes automáticamente
 	},
+	// Transpilación de paquetes del workspace
+	transpilePackages: ['@nuba/shared'],
 	experimental: {
 		serverActions: {
 			allowedOrigins: ['*'],

@@ -131,7 +131,7 @@ export default function TabsSection({ book, userBook }: TabsSectionProps) {
 		}
 
 		// Encontrar la categoría activa
-		const activeCategory = categories.find((cat) => cat.id === activeTabId);
+		const activeCategory = categories.find((cat: BookCategory) => cat.id === activeTabId);
 		
 		if (!activeCategory) {
 			return (
@@ -204,7 +204,7 @@ export default function TabsSection({ book, userBook }: TabsSectionProps) {
 					WebkitOverflowScrolling: 'touch',
 				}}
 			>
-				{categories.map((category) => {
+				{categories.map((category: BookCategory) => {
 					// Usar el título de la categoría si está disponible, sino usar un título por defecto
 					const categoryTitle = category.category?.title || `Categoría ${category.id.slice(0, 8)}`;
 					const isActive = category.id === activeTabId;

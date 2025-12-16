@@ -29,13 +29,15 @@ export function useCreateCode(): UseCreateCodeState & UseCreateCodeActions {
 			const response = await createUserBook({ code: data.code });
 			
 			// El backend puede retornar success: true o status: true
-			if (response.success || response.status) {
+			// Type assertion para manejar diferentes formatos de respuesta
+			const responseData = response as any;
+			if (responseData.success || responseData.status) {
 				return { success: true };
 			}
 			
 			return { 
 				success: false, 
-				error: response.message || 'No se pudo activar el código' 
+				error: responseData.message || 'No se pudo activar el código' 
 			};
 		} catch (err) {
 			let errorMessage = 'No se pudo activar el código. Verificá que el código sea correcto.';

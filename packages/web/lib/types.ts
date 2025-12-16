@@ -7,6 +7,10 @@ export type { IUserBook, ICreateUserBook, IUserBooksFilters } from '@nuba/shared
 export type { ICode, ICreateCode, ICodesFilters } from '@nuba/shared';
 export type { IUsers, ICreateUsers, IUpdateUsers } from '@balearesg/jad-shared';
 
+// Import for type aliases
+import type { IBook, IUserBook } from '@nuba/shared';
+import type { IUsers } from '@balearesg/jad-shared';
+
 /**
  * Legacy types for backward compatibility
  * These may not exist in the backend yet

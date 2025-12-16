@@ -7,8 +7,8 @@ import type { Chapter, DigitalContent } from '../../../../../../lib/types';
 
 export default function ContentViewerPage() {
 	const params = useParams();
-	const id = typeof params.id === 'string' ? params.id : undefined;
-	const contentId = typeof params.contentId === 'string' ? params.contentId : undefined;
+	const id = params && typeof params.id === 'string' ? params.id : undefined;
+	const contentId = params && typeof params.contentId === 'string' ? params.contentId : undefined;
 	// Validar que tengamos los parámetros necesarios
 	if (!id || !contentId) {
 		return (

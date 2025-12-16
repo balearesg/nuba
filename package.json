@@ -4,8 +4,9 @@
 	"private": true,
 	"packageManager": "pnpm@9.0.0",
 	"scripts": {
-		"dev": "cd packages/web && pnpm dev",
-		"build": "cd packages/web && pnpm build",
+		"dev": "pnpm --filter @nuba/shared build && cd packages/web && pnpm dev",
+		"build": "pnpm --filter @nuba/shared build && cd packages/web && pnpm build",
+		"build:shared": "pnpm --filter @nuba/shared build",
 		"start": "cd packages/web && pnpm start",
 		"lint": "cd packages/web && pnpm lint"
 	},
