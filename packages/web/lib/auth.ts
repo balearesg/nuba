@@ -1,5 +1,7 @@
 import { cookies } from 'next/headers';
 import { ApiError } from './api/server-client';
+import { env } from '@/app/env.config';
+import { customFetch } from './api/fetch-helper';
 
 const TOKEN_COOKIE = 'nuba_token';
 
@@ -9,11 +11,8 @@ export interface Session {
 	name: string;
 }
 
-const EXTERNAL_API_URL =
-	process.env.EXTERNAL_API_URL ||
-	'https://nuba-api-dev-897772267389.us-central1.run.app';
-
-const EXTERNAL_API_TOKEN = process.env.EXTERNAL_API_TOKEN;
+const EXTERNAL_API_URL = env.EXTERNAL_API_URL;
+const EXTERNAL_API_TOKEN = env.EXTERNAL_API_TOKEN;
 
 /**
  * Get current session from JWT token
@@ -30,7 +29,9 @@ export async function getSession(): Promise<Session | null> {
 	try {
 		// Get user info from backend using the user's token
 		// We need to use both EXTERNAL_API_TOKEN (for system auth) and the user token
-		const url = `${EXTERNAL_API_URL}/api/v1/auth/user/me`;
+		// Normalize URL to avoid double slashes
+		const baseUrl = EXTERNAL_API_URL.replace(/\/+$/, ''); // Remove trailing slashes
+		const url = `${baseUrl}/api/v1/auth/user/me`;
 		const headers: Record<string, string> = {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${token}`, // Use user's token, not system token
@@ -42,7 +43,7 @@ export async function getSession(): Promise<Session | null> {
 			headers['X-System-Token'] = EXTERNAL_API_TOKEN;
 		}
 
-		const response = await fetch(url, {
+		const response = await customFetch(url, {
 			method: 'GET',
 			headers,
 		});
@@ -79,7 +80,7 @@ export async function setSession(token: string) {
 		httpOnly: true,
 		path: '/',
 		sameSite: 'lax',
-		secure: process.env.NODE_ENV === 'production',
+		secure: env.isProduction,
 	});
 }
 

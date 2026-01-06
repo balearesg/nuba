@@ -41,6 +41,7 @@ export default function BookGrid({ books }: { books: Book[] }) {
 						coverUrl={book.coverImg || ''}
 						series={(book as any).seriesName || undefined}
 						userBookId={(book as any).userBookId}
+						isExpired={(book as any).isExpired || false}
 					/>
 				</div>
 			))}

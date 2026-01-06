@@ -14,7 +14,7 @@ export default function NotFound() {
 					priority
 				/>
 			</div>
-			<div className="w-full max-w-xl rounded-2xl bg-white dark:bg-zinc-900 p-8 text-center shadow-card transition-colors">
+			<div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-800 dark:border dark:border-slate-700/50 p-8 text-center shadow-card transition-colors">
 				<div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
 					<span className="text-xl font-bold">404</span>
 				</div>

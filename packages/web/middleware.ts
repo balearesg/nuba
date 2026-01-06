@@ -6,7 +6,7 @@ export async function middleware(req: NextRequest) {
 	const { pathname } = req.nextUrl;
 
 	// Rutas públicas que no requieren autenticación
-	const publicRoutes = ['/', '/auth', '/olvide-contrasenia'];
+	const publicRoutes = ['/', '/auth', '/reset-password', '/verify-email'];
 	const isPublicRoute = publicRoutes.some((route) => 
 		pathname === route || pathname.startsWith(`${route}/`)
 	);

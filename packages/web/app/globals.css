@@ -13,14 +13,16 @@ body {
 }
 
 body {
-	color: #0f172a; /* slate-900 */
+	color: rgba(24, 24, 27, 1);
 	background: #f7faf9; /* sutil tono verdoso claro */
 	transition: background-color 0.3s ease, color 0.3s ease;
+	background-clip: unset;
+	-webkit-background-clip: unset;
 }
 
 .dark body {
 	color: #f1f5f9; /* slate-100 */
-	background: #0f1419; /* gris muy oscuro con tinte azul-verde */
+	background: rgb(15, 23, 42); /* slate-900 - más claro que slate-950 para mejor contraste con el patrón */
 }
 
 .blur-overlay {
@@ -34,6 +36,26 @@ body {
 
 .scrollbar-hide::-webkit-scrollbar {
 	display: none;
+}
+
+/* Estilos para autocompletado en modo oscuro */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+	-webkit-box-shadow: 0 0 0 30px rgb(15, 23, 42) inset !important;
+	-webkit-text-fill-color: rgb(241 245 249) !important;
+	caret-color: rgb(241 245 249);
+}
+
+.dark input:-webkit-autofill::first-line {
+	-webkit-text-fill-color: rgb(241 245 249) !important;
+}
+
+/* Para Firefox */
+.dark input:-moz-autofill {
+	background-color: rgb(15, 23, 42) !important;
+	color: rgb(241 245 249) !important;
 }
 
 

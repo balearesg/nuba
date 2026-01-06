@@ -1,19 +1,21 @@
 /**
- * Server-side API Client
- * 
- * This module provides functions for making API requests from server components
- * and server actions. It handles authentication via cookies and provides
- * type-safe request/response handling.
+ * Server-side API client
+ * Makes direct requests to the external backend API
+ * Uses EXTERNAL_API_TOKEN for authentication
  */
 
-import { cookies } from 'next/headers';
+import { env } from '@/app/env.config';
+import { customFetch } from './fetch-helper';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://nuba-api-dev-897772267389.us-central1.run.app';
+const EXTERNAL_API_URL = env.EXTERNAL_API_URL;
+const EXTERNAL_API_TOKEN = env.EXTERNAL_API_TOKEN;
 
 /**
  * Custom error class for API errors
  */
 export class ApiError extends Error {
+	public originalResponse?: unknown;
+	
 	constructor(
 		message: string,
 		public statusCode: number,
@@ -26,110 +28,84 @@ export class ApiError extends Error {
 }
 
 /**
- * Get authentication token from cookies (server-side only)
+ * Get authentication headers for server requests
  */
-async function getToken(): Promise<string | null> {
+async function getAuthHeaders(userToken?: string | null): Promise<Record<string, string>> {
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+	};
+
+	// Add system token if configured
+	if (EXTERNAL_API_TOKEN) {
+		headers['X-System-Token'] = EXTERNAL_API_TOKEN;
+	}
+
+	// Add user token if provided (from cookies)
+	// If no user token, use system token as Authorization for BFF pattern
+	if (userToken) {
+		headers['Authorization'] = `Bearer ${userToken}`;
+	} else if (EXTERNAL_API_TOKEN) {
+		// Use system token as Authorization when no user token is available
+		// This allows BFF endpoints to authenticate when frontendUrl is provided
+		headers['Authorization'] = `Bearer ${EXTERNAL_API_TOKEN}`;
+	}
+
+	return headers;
+}
+
+/**
+ * Get user token from cookies
+ */
+async function getUserToken(): Promise<string | null> {
+	const { cookies } = await import('next/headers');
 	const jar = await cookies();
 	return jar.get('nuba_token')?.value || null;
 }
 
 /**
- * Response handler that checks for errors and throws ApiError if needed
+ * Make server-side request to external API
  */
-async function handleResponse<T>(response: Response): Promise<T> {
-	const contentType = response.headers.get('content-type') || '';
-	const responseText = await response.text();
-	
-	// Check if response is HTML (usually means 404 or error page)
-	if (contentType.includes('text/html') || responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html')) {
-		const statusText = response.status === 404 
-			? 'Endpoint no encontrado. Verifica que el backend esté corriendo y el endpoint sea correcto.'
-			: `El servidor devolvió HTML en lugar de JSON (${response.status} ${response.statusText})`;
-		throw new ApiError(
-			statusText,
-			response.status,
-			'HTML_RESPONSE',
-			{ url: response.url, contentType }
-		);
-	}
-	
-	// Handle empty responses
-	if (!responseText.trim()) {
-		if (!response.ok) {
-			throw new ApiError(
-				`Empty response from server (${response.status} ${response.statusText})`,
-				response.status
-			);
-		}
-		throw new ApiError('Empty response from server', 500);
-	}
-	
-	let data;
-	try {
-		data = JSON.parse(responseText);
-	} catch (e) {
-		throw new ApiError(
-			`Invalid JSON response from server: ${responseText.substring(0, 100)}`,
-			response.status,
-			'INVALID_JSON'
-		);
-	}
-
-	// Check if response indicates an error (even if status is 200)
-	if (!response.ok || (data.success === false)) {
-		// Handle error format from backend
-		if (data.error) {
-			throw new ApiError(
-				data.error.message || 'Request failed',
-				data.error.statusCode || response.status,
-				data.error.code || 'UNKNOWN_ERROR',
-				data.error.details
-			);
-		}
-		
-		// Fallback for non-standard error formats
-		throw new ApiError(
-			data.message || 'Request failed',
-			response.status,
-			data.code || 'UNKNOWN_ERROR',
-			data.details
-		);
-	}
-
-	return data;
-}
-
-/**
- * Make an authenticated request to the backend API from the server
- * 
- * @param endpoint - API endpoint path (e.g., '/api/v1/auth/user/me')
- * @param options - Fetch options (method, body, etc.)
- * @returns Promise with the response data
- */
-export async function serverRequest<T = unknown>(
+export async function serverRequest<T>(
 	endpoint: string,
 	options: RequestInit = {}
 ): Promise<T> {
-	const token = await getToken();
-	
-	const headers: Record<string, string> = {
-		'Content-Type': 'application/json',
-		...(options.headers as Record<string, string> || {}),
-	};
-
-	if (token) {
-		headers['Authorization'] = `Bearer ${token}`;
+	if (!EXTERNAL_API_TOKEN) {
+		throw new ApiError(
+			'EXTERNAL_API_TOKEN no está configurado',
+			500,
+			'CONFIG_ERROR'
+		);
 	}
 
-	const url = endpoint.startsWith('http') 
-		? endpoint 
-		: `${API_URL}${endpoint}`;
+	const userToken = await getUserToken();
+	const headers = await getAuthHeaders(userToken);
 
-	const response = await fetch(url, {
+	// Normalize URL to avoid double slashes
+	const baseUrl = EXTERNAL_API_URL.replace(/\/+$/, ''); // Remove trailing slashes
+	const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+	const url = `${baseUrl}${normalizedEndpoint}`;
+	const response = await customFetch(url, {
 		...options,
-		headers,
+		headers: {
+			...headers,
+			...options.headers,
+		},
 	});
 
-	return handleResponse<T>(response);
+	if (!response.ok) {
+		const errorData = await response.json().catch(() => ({}));
+		const error = new ApiError(
+			errorData.error?.message || errorData.message || 'Request failed',
+			response.status,
+			errorData.error?.code || errorData.code,
+			errorData.error?.details || errorData.details
+		);
+		// Preserve the original response body for exact error forwarding
+		error.originalResponse = errorData;
+		throw error;
+	}
+
+	const data = await response.json();
+	return data.data || data;
 }
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import AppHeader from '../../components/site/app-header';
 import Footer from '../../components/site/footer';
 import PageTransition from '../../components/ui/page-transition';
+import Spinner from '../../components/ui/spinner';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -25,8 +26,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 	// Mostrar loading mientras se verifica la autenticación
 	if (loading) {
 		return (
-			<div className="flex min-h-screen items-center justify-center">
-				<div className="text-zinc-600 dark:text-zinc-400">Cargando...</div>
+			<div className="flex min-h-screen items-center justify-center bg-white dark:bg-slate-950">
+				<div className="flex flex-col items-center justify-center">
+					<Spinner size="lg" />
+				</div>
 			</div>
 		);
 	}
@@ -39,8 +42,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<div className="flex min-h-screen flex-col">
 			<AppHeader userName={userName} />
-			<main className="container flex-1 pt-24 pb-12 md:pt-28 md:pb-16">
-				<PageTransition className="-mt-24">
+			<main className="container flex-1 pt-20 pb-12 md:pt-20 md:pb-16">
+				<PageTransition>
 					{children}
 				</PageTransition>
 			</main>

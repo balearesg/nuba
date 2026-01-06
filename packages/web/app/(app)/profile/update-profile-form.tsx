@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { updateProfileAction } from '../../actions/auth';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Lock } from 'lucide-react';
+import { PasswordRequirements } from '../../../components/ui/password-requirements';
 
 interface UpdateProfileFormProps {
 	defaultName: string;
@@ -16,6 +17,13 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 	const [isPending, startTransition] = useTransition();
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState(false);
+	const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+	const [showPassword, setShowPassword] = useState(false);
+	const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
+	const [currentPassword, setCurrentPassword] = useState('');
+	const [password, setPassword] = useState('');
+	const [passwordConfirm, setPasswordConfirm] = useState('');
+	const [changePassword, setChangePassword] = useState(false);
 	const router = useRouter();
 
 	const handleSubmit = async (formData: FormData) => {
@@ -76,38 +84,139 @@ export default function UpdateProfileForm({ defaultName, defaultSurname }: Updat
 						className="rounded-[8px]"
 					/>
 				</div>
-				<div className="space-y-2">
-					<label htmlFor="password" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
-						Contraseña
+			</div>
+
+			{/* Sección de cambio de contraseña */}
+			<div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+				<div className="flex items-center justify-between">
+					<label className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
+						Cambiar contraseña
 					</label>
-					<Input
-						id="password"
-						name="password"
-						type="password"
-						placeholder="Ingresá nueva contraseña"
-						required
+					<button
+						type="button"
+						onClick={() => {
+							setChangePassword(!changePassword);
+							if (changePassword) {
+								setCurrentPassword('');
+								setPassword('');
+								setPasswordConfirm('');
+							}
+						}}
+						className="text-sm text-brand hover:text-brand-600 transition-colors"
 						disabled={isPending}
-						minLength={6}
-						className="rounded-[8px]"
-						aria-describedby={error ? 'password-error' : undefined}
-					/>
+					>
+						{changePassword ? 'Cancelar' : 'Cambiar'}
+					</button>
 				</div>
-				<div className="space-y-2">
-					<label htmlFor="passwordConfirm" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
-						Reingresar contraseña
-					</label>
-					<Input
-						id="passwordConfirm"
-						name="passwordConfirm"
-						type="password"
-						placeholder="Volvé a ingresar tu contraseña"
-						required
-						disabled={isPending}
-						minLength={6}
-						className="rounded-[8px]"
-						aria-describedby={error ? 'password-error' : undefined}
-					/>
-				</div>
+
+				{changePassword && (
+					<div className="space-y-4">
+						<div className="space-y-2">
+							<label htmlFor="currentPassword" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
+								Contraseña actual
+							</label>
+							<div className="relative">
+								<Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+								<Input
+									id="currentPassword"
+									name="currentPassword"
+									type={showCurrentPassword ? 'text' : 'password'}
+									placeholder="Ingresá tu contraseña actual"
+									required={changePassword}
+									disabled={isPending}
+									value={currentPassword}
+									onChange={(e) => setCurrentPassword(e.target.value)}
+									className="rounded-[8px] pl-9 pr-9"
+								/>
+								<button
+									type="button"
+									onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+									className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500 hover:text-zinc-600 dark:hover:text-slate-300 transition-colors"
+									aria-label={showCurrentPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+								>
+									{showCurrentPassword ? (
+										<EyeOff className="h-4 w-4" />
+									) : (
+										<Eye className="h-4 w-4" />
+									)}
+								</button>
+							</div>
+						</div>
+
+						<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+							<div className="space-y-2">
+								<label htmlFor="password" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
+									Nueva contraseña
+								</label>
+								<div className="relative">
+									<Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+									<Input
+										id="password"
+										name="password"
+										type={showPassword ? 'text' : 'password'}
+										placeholder="Ingresá nueva contraseña"
+										required={changePassword}
+										disabled={isPending}
+										value={password}
+										onChange={(e) => setPassword(e.target.value)}
+										className="rounded-[8px] pl-9 pr-9"
+										aria-describedby={error ? 'password-error' : undefined}
+									/>
+									<button
+										type="button"
+										onClick={() => setShowPassword(!showPassword)}
+										className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500 hover:text-zinc-600 dark:hover:text-slate-300 transition-colors"
+										aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+									>
+										{showPassword ? (
+											<EyeOff className="h-4 w-4" />
+										) : (
+											<Eye className="h-4 w-4" />
+										)}
+									</button>
+								</div>
+								{password && <PasswordRequirements password={password} />}
+							</div>
+							<div className="space-y-2">
+								<label htmlFor="passwordConfirm" className="text-sm font-medium text-zinc-900 dark:text-slate-100 transition-colors">
+									Reingresar contraseña
+								</label>
+								<div className="relative">
+									<Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-slate-500" />
+									<Input
+										id="passwordConfirm"
+										name="passwordConfirm"
+										type={showPasswordConfirm ? 'text' : 'password'}
+										placeholder="Volvé a ingresar tu contraseña"
+										required={changePassword}
+										disabled={isPending}
+										value={passwordConfirm}
+										onChange={(e) => setPasswordConfirm(e.target.value)}
+										className="rounded-[8px] pl-9 pr-9"
+										aria-describedby={error ? 'password-error' : undefined}
+									/>
+									<button
+										type="button"
+										onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
+										className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-slate-500 hover:text-zinc-600 dark:hover:text-slate-300 transition-colors"
+										aria-label={showPasswordConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+									>
+										{showPasswordConfirm ? (
+											<EyeOff className="h-4 w-4" />
+										) : (
+											<Eye className="h-4 w-4" />
+										)}
+									</button>
+								</div>
+								{passwordConfirm && password !== passwordConfirm && (
+									<p className="text-xs text-red-600 dark:text-red-400">
+										Las contraseñas no coinciden
+									</p>
+								)}
+							</div>
+						</div>
+					</div>
+				)}
 			</div>
 			<div className="flex items-center justify-end gap-3 pt-4">
 				<Button

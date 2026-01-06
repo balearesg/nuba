@@ -1,3 +1,4 @@
+import { ChevronRight, FileText, Headphones, Video } from 'lucide-react';
 import { ReactNode } from 'react';
 
 interface TabContentItemProps {
@@ -6,6 +7,7 @@ interface TabContentItemProps {
 	description?: string;
 	bookId: string;
 	url?: string | null; // URL directa del contenido
+	type?: string | null; // Tipo de contenido para determinar el icono
 }
 
 export default function TabContentItem({
@@ -14,6 +16,7 @@ export default function TabContentItem({
 	description,
 	bookId,
 	url,
+	type,
 }: TabContentItemProps) {
 	// Determinar la URL a usar
 	// Si hay una URL directa, usarla (puede ser completa o relativa)
@@ -36,23 +39,47 @@ export default function TabContentItem({
 	// Determinar si es una URL externa (completa) o una ruta interna
 	const isExternalUrl = url && (url.startsWith('http://') || url.startsWith('https://'));
 
+	// Función helper para determinar el icono según el tipo de contenido
+	const getContentIcon = () => {
+		const contentType = (type || '').toLowerCase();
+		
+		if (contentType.includes('audio') || contentType.includes('mp3')) {
+			return <Headphones className='h-5 w-5 sm:h-6 sm:w-6 text-brand shrink-0' />;
+		}
+		if (contentType.includes('video') || contentType.includes('mp4')) {
+			return <Video className='h-5 w-5 sm:h-6 sm:w-6 text-brand shrink-0' />;
+		}
+		// Default: PDF, Document, o cualquier otro tipo
+		return <FileText className='h-5 w-5 sm:h-6 sm:w-6 text-brand shrink-0' />;
+	};
+
 	return (
-		<li className='flex items-start gap-3 py-2.5 first:pt-0 last:pb-0'>
-			<div className='mt-2 h-2 w-2 shrink-0 rounded-full bg-brand' />
+		<li className='border-b border-zinc-200 dark:border-zinc-700 last:border-b-0'>
 			<a
 				href={contentUrl}
-				target='_blank'
-				rel='noopener noreferrer'
-				className='flex-1 group cursor-pointer'
+				target={isExternalUrl ? '_blank' : undefined}
+				rel={isExternalUrl ? 'noopener noreferrer' : undefined}
+				className='flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 md:py-6 px-2 sm:px-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors cursor-pointer min-w-0 group rounded-lg'
 			>
-				<div className='text-base leading-[22px] font-medium text-zinc-900 group-hover:text-brand transition-colors'>
-					{title}
+				{/* Icono semántico a la izquierda */}
+				<div className='shrink-0'>
+					{getContentIcon()}
 				</div>
-				{description && (
-					<div className='mt-1 text-sm leading-[20px] text-zinc-500'>
-						{description}
+				
+				{/* Contenido en el medio - flexible */}
+				<div className='flex-1 min-w-0'>
+					<div className='text-sm sm:text-base font-semibold text-zinc-900 dark:text-slate-100 group-hover:text-brand transition-colors break-words'>
+						{title}
 					</div>
-				)}
+					{description && (
+						<div className='mt-1 text-xs sm:text-sm text-zinc-500 dark:text-slate-400 break-words line-clamp-2'>
+							{description}
+						</div>
+					)}
+				</div>
+				
+				{/* Chevron a la derecha */}
+				<ChevronRight className='h-5 w-5 sm:h-6 sm:w-6 text-zinc-400 dark:text-slate-400 shrink-0 group-hover:text-brand transition-colors' />
 			</a>
 		</li>
 	);

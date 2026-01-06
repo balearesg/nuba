@@ -1,161 +1,123 @@
 /**
- * Browser-side User Books API Client
- * 
- * This module provides functions for user-books operations from client components.
- * It makes requests to Next.js API routes which then proxy to the backend.
+ * Browser API client for user-books
+ * Makes requests to Next.js API routes which proxy to the backend
  */
 
-import type {
-	ICreateUserBookInput,
-	ICreateUserBookOutput,
-	IGetAllUserBooksInput,
-	IGetAllUserBooksOutput,
-	IGetUserBookByIdOutput,
-	IUserBook,
-	IUserBooksFilters,
-} from '@nuba/shared';
+import type { IUserBook, IUserBooksFilters } from '../types';
 
-// Re-export input types for convenience
-export type { ICreateUserBookInput as CreateUserBookInput };
+// Types
+export interface GetAllUserBooksParams extends IUserBooksFilters {
+	page?: number;
+	limit?: number;
+	order?: string;
+	asc?: string;
+	des?: string;
+}
 
-// Type for getAllUserBooks params (can include filters)
-export type GetAllUserBooksParams = IGetAllUserBooksInput;
+export interface CreateUserBookInput {
+	code: string;
+	userId?: string;
+}
 
-/**
- * Custom error class for API errors
- */
-class ApiError extends Error {
-	constructor(
-		message: string,
-		public statusCode: number,
-		public code?: string,
-		public details?: unknown
-	) {
-		super(message);
-		this.name = 'ApiError';
-	}
+export interface CreateUserBookOutput {
+	success?: boolean;
+	status?: boolean;
+	statusCode?: number;
+	hasData?: boolean;
+	data?: IUserBook;
+	message?: string;
+	bookId?: string;
+	id?: string;
+	error?: {
+		message?: string;
+		code?: number | string;
+	};
 }
 
 /**
- * Handle API response and throw errors if needed
+ * Get token from localStorage
  */
-async function handleResponse<T>(response: Response): Promise<T> {
-	const responseText = await response.text();
-	
-	if (!responseText.trim()) {
-		if (!response.ok) {
-			throw new ApiError(
-				`Empty response from server (${response.status} ${response.statusText})`,
-				response.status
-			);
-		}
-		throw new ApiError('Empty response from server', 500);
-	}
-	
-	let data;
-	try {
-		data = JSON.parse(responseText);
-	} catch (e) {
-		throw new ApiError(
-			`Invalid JSON response from server: ${responseText.substring(0, 100)}`,
-			response.status
-		);
+function getToken(): string | null {
+	if (typeof window === 'undefined') return null;
+	return localStorage.getItem('nuba_token');
+}
+
+/**
+ * Make API request to Next.js API route
+ */
+async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+	const token = getToken();
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+		...(options.headers as Record<string, string> || {}),
+	};
+
+	if (token) {
+		headers['Authorization'] = `Bearer ${token}`;
 	}
 
-	// Check if response indicates an error
-	if (!response.ok || (data.success === false)) {
-		if (data.error) {
-			const errorMessage = data.error.message || 'Request failed';
-			throw new ApiError(
-				errorMessage,
-				data.error.statusCode || response.status,
-				data.error.code || 'UNKNOWN_ERROR',
-				data.error.details
-			);
-		}
-		
-		throw new ApiError(
-			data.message || 'Request failed',
-			response.status,
-			data.code || 'UNKNOWN_ERROR',
-			data.details
-		);
+	const response = await fetch(endpoint, {
+		...options,
+		headers,
+	});
+
+	if (!response.ok) {
+		const errorData = await response.json().catch(() => ({}));
+		const error = new Error(errorData.error?.message || errorData.message || 'Request failed');
+		(error as any).statusCode = response.status;
+		(error as any).code = errorData.error?.code || errorData.code;
+		// Preservar la respuesta original para que el hook pueda acceder al error.message
+		(error as any).originalResponse = errorData;
+		throw error;
 	}
 
-	// Return data or data.data depending on response structure
-	return (data.data !== undefined ? data.data : data) as T;
+	const data = await response.json();
+	// Handle both { data: [...] } and direct array responses
+	// For CreateUserBookOutput, preserve the full response to keep statusCode, hasData, message, bookId, status, error
+	// Si la respuesta tiene statusCode, hasData, status, o error, retornar el objeto completo
+	if (data.data !== undefined && !('statusCode' in data) && !('hasData' in data) && !('bookId' in data) && !('status' in data) && !('error' in data)) {
+		return data.data;
+	}
+	return data;
 }
 
 /**
  * Get all user books
- * GET /api/user-books
  */
-export async function getAllUserBooks(
-	params?: GetAllUserBooksParams
-): Promise<IGetAllUserBooksOutput | IUserBook[]> {
+export async function getAllUserBooks(params?: GetAllUserBooksParams): Promise<IUserBook[] | { data: IUserBook[]; pagination?: unknown }> {
 	const queryParams = new URLSearchParams();
-	
 	if (params) {
 		Object.entries(params).forEach(([key, value]) => {
 			if (value !== undefined && value !== null) {
-				if (Array.isArray(value)) {
-					value.forEach((v) => queryParams.append(key, String(v)));
-				} else {
-					queryParams.set(key, String(value));
-				}
+				queryParams.append(key, String(value));
 			}
 		});
 	}
 
 	const queryString = queryParams.toString();
-	const url = `/api/user-books${queryString ? `?${queryString}` : ''}`;
-
-	const response = await fetch(url, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		credentials: 'include', // Include cookies
-	});
-
-	const data = await handleResponse<IGetAllUserBooksOutput>(response);
-	return data;
+	const endpoint = `/api/user-books${queryString ? `?${queryString}` : ''}`;
+	
+	return apiRequest<IUserBook[] | { data: IUserBook[]; pagination?: unknown }>(endpoint);
 }
 
 /**
  * Get user book by ID
- * GET /api/user-books/user-book/:id
  */
-export async function getUserBookById(id: string): Promise<IGetUserBookByIdOutput> {
-	const response = await fetch(`/api/user-books/user-book/${id}`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		credentials: 'include', // Include cookies
-	});
-
-	const data = await handleResponse<IGetUserBookByIdOutput>(response);
-	return data;
+export async function getUserBookById(id: string, userId?: string): Promise<any> {
+	// Use the special endpoint that returns book with categories and content
+	const endpoint = userId 
+		? `/api/user-books/${id}?userId=${userId}`
+		: `/api/user-books/${id}`;
+	return apiRequest(endpoint);
 }
 
 /**
  * Create user book (activate code)
- * POST /api/user-books
  */
-export async function createUserBook(
-	input: ICreateUserBookInput
-): Promise<ICreateUserBookOutput> {
-	const response = await fetch('/api/user-books', {
+export async function createUserBook(input: CreateUserBookInput): Promise<CreateUserBookOutput> {
+	return apiRequest<CreateUserBookOutput>('/api/user-books', {
 		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
 		body: JSON.stringify(input),
-		credentials: 'include', // Include cookies
 	});
-
-	const data = await handleResponse<ICreateUserBookOutput>(response);
-	return data;
 }
 

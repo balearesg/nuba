@@ -1,52 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState, useCallback } from 'react';
-import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme';
+import { cn } from '../../lib/utils';
 
 export default function ParallaxBackground() {
-	const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 	const { theme } = useTheme();
-	const [isMobile, setIsMobile] = useState(false);
 	const isDark = theme === 'dark';
-
-	// Detectar si es móvil
-	useEffect(() => {
-		const checkMobile = () => {
-			setIsMobile(window.innerWidth < 768);
-		};
-
-		checkMobile();
-		window.addEventListener('resize', checkMobile);
-		return () => window.removeEventListener('resize', checkMobile);
-	}, []);
-
-	// Manejar movimiento del mouse
-	const handleMouseMove = useCallback((e: MouseEvent) => {
-		if (isMobile) return;
-
-		const { clientX, clientY } = e;
-		const { innerWidth, innerHeight } = window;
-
-		// Calcular posición normalizada (-1 a 1)
-		const x = (clientX / innerWidth) * 2 - 1;
-		const y = (clientY / innerHeight) * 2 - 1;
-
-		// Aplicar velocidad de parallax (0.1 = 10% del movimiento para efecto más notorio)
-		const parallaxSpeed = 0.1;
-		setMousePosition({
-			x: x * parallaxSpeed * 100,
-			y: y * parallaxSpeed * 100,
-		});
-	}, [isMobile]);
-
-	useEffect(() => {
-		if (isMobile) return;
-
-		window.addEventListener('mousemove', handleMouseMove);
-		return () => window.removeEventListener('mousemove', handleMouseMove);
-	}, [handleMouseMove, isMobile]);
 
 	const backgroundImage = isDark
 		? '/brand/icons/animations/background-dark.png'
@@ -62,7 +22,7 @@ export default function ParallaxBackground() {
 			style={{
 				width: '100vw',
 				height: '100vh',
-				opacity: isDark ? 0.3 : 1.0, // Opacidad máxima en modo light para máxima visibilidad
+				opacity: isDark ? 0.6 : 1.0, // Opacidad aumentada en modo oscuro para mejor visibilidad del patrón
 			}}
 		>
 			<div
@@ -70,9 +30,6 @@ export default function ParallaxBackground() {
 				style={{
 					width: '100%',
 					height: '100%',
-					transform: isMobile
-						? 'none'
-						: `translate(${mousePosition.x}px, ${mousePosition.y}px)`,
 				}}
 			>
 				<Image

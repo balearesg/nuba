@@ -18,7 +18,7 @@ export function Tabs({
 }) {
 	return (
 		<div className={cn('w-full', className)}>
-			<div className="flex items-center gap-2 rounded-full bg-zinc-100 dark:bg-zinc-800 p-1 transition-colors">
+			<div className="flex items-center gap-2 rounded-full bg-zinc-100 dark:bg-slate-700 p-1 transition-colors">
 				{items.map((it) => {
 					const active = value === it.id;
 					return (
@@ -28,7 +28,7 @@ export function Tabs({
 							className={cn(
 								'flex-1 rounded-full px-4 py-2 text-sm font-medium transition-colors',
 								active 
-									? 'bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-slate-100' 
+									? 'bg-white dark:bg-slate-800 shadow-sm text-zinc-900 dark:text-slate-100' 
 									: 'text-zinc-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-slate-100',
 							)}
 							type="button"

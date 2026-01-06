@@ -16,7 +16,7 @@ export async function activateCodeAction(formData: FormData): Promise<{ success:
 	if (!parsed.success) {
 		return {
 			success: false,
-			error: parsed.error.errors[0]?.message || 'El código ingresado no es válido',
+			error: parsed.error.issues[0]?.message || 'El código ingresado no es válido',
 		};
 	}
 
@@ -28,10 +28,18 @@ export async function activateCodeAction(formData: FormData): Promise<{ success:
 		};
 	}
 
+	if (!session.userId) {
+		return {
+			success: false,
+			error: 'No se pudo identificar al usuario',
+		};
+	}
+
 	try {
 		// Activate code by creating a user-book relationship
 		const result = await apiClient.createUserBook({
 			code: parsed.data.code,
+			userId: session.userId,
 		});
 
 		if (result.status) {

@@ -18,13 +18,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		setMounted(true);
-		// Leer del localStorage o detectar preferencia del sistema
+		// Leer del localStorage o establecer 'light' por defecto
 		const stored = localStorage.getItem('theme') as Theme | null;
 		if (stored) {
 			setThemeState(stored);
 		} else {
-			const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-			setThemeState(prefersDark ? 'dark' : 'light');
+			// Por defecto, establecer y guardar 'light' en localStorage
+			setThemeState('light');
+			localStorage.setItem('theme', 'light');
 		}
 	}, []);
 

@@ -1,15 +1,20 @@
 /**
- * Types from @nuba/shared
- * Re-export shared types for convenience
+ * Types from local interfaces
+ * Re-export local types for convenience
  */
-export type { IBook, ICreateBook, IUpdateBook, IBooksFilters } from '@nuba/shared';
-export type { IUserBook, ICreateUserBook, IUserBooksFilters } from '@nuba/shared';
-export type { ICode, ICreateCode, ICodesFilters } from '@nuba/shared';
-export type { IUsers, ICreateUsers, IUpdateUsers } from '@balearesg/jad-shared';
+export type {
+	IUsers,
+	IBook,
+	IBooksFilters,
+	IUserBook,
+	IUserBooksFilters,
+	IBookCategory,
+	IContent,
+	ICreateContent,
+} from './types/interfaces.js';
 
-// Import for type aliases
-import type { IBook, IUserBook } from '@nuba/shared';
-import type { IUsers } from '@balearesg/jad-shared';
+// Note: ICode, IUsers and other types may need to be added if used elsewhere
+// For now, only the types actually used in the codebase are included
 
 /**
  * Legacy types for backward compatibility
@@ -45,10 +50,12 @@ export interface Activity {
 
 /**
  * Type aliases for backward compatibility
- * Use IBook from @nuba/shared instead
+ * Use IBook from local interfaces instead
  */
+import type { IBook, IUserBook } from './types/interfaces.js';
+
 export type Book = IBook;
 export type UserBook = IUserBook;
-export type User = IUsers;
+// Note: User type removed as IUsers is not currently used
 
 

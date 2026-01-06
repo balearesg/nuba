@@ -5,7 +5,7 @@ import { Logo } from '../ui/logo';
 
 export default function Header() {
 	return (
-		<header className='fixed top-0 left-0 right-0 z-50 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/80 transition-colors'>
+		<header className='fixed top-0 left-0 right-0 z-50 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-slate-950/80 transition-colors'>
 			<div className='container flex h-14 items-center justify-between'>
 				<Link href='/' className='flex items-center gap-2'>
 					<Logo

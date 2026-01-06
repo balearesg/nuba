@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { getAllBooks, getBookById } from '../lib/api/books-browser';
-import type { IBook, IBooksFilters } from '@nuba/shared';
+import type { IBook, IBooksFilters } from '../lib/types';
 import type { GetAllBooksParams } from '../lib/api/books-browser';
 
 export interface UseBooksState {

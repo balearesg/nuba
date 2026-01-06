@@ -1,17 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-	reactStrictMode: true,
-	// Removido: output: 'export' - incompatible con Server Actions en Vercel
-	images: {
-		unoptimized: false, // Vercel optimiza imágenes automáticamente
-	},
-	// Transpilación de paquetes del workspace
-	transpilePackages: ['@nuba/shared'],
-	experimental: {
-		serverActions: {
-			allowedOrigins: ['*'],
-		},
-	},
+    reactStrictMode: true,
+    // VITAL: Genera una versión mínima para producción (ahorra mucha RAM)
+    output: 'standalone', 
+    images: {
+        unoptimized: true, 
+    },
+    experimental: {
+        serverActions: {
+            // Reemplaza '*' por tu dominio real en producción para mayor seguridad
+            allowedOrigins: ['*'],
+        },
+    },
 };
 
 export default nextConfig;

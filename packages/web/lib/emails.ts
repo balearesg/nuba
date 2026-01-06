@@ -44,9 +44,11 @@ export async function sendEmail(to: string, subject: string, html: string): Prom
 /**
  * Envía email de recuperación de contraseña
  */
+import { env } from '@/app/env.config';
+
 export async function sendRecoveryEmail(email: string, userName: string): Promise<void> {
-	const recoveryUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/olvide-contrasenia/reset?token=mock-token&email=${encodeURIComponent(email)}`;
-	const logoUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/brand/logo-santillana-nuba.png`;
+	const recoveryUrl = `${env.NEXT_PUBLIC_BASE_URL}/verify-email?token=mock-token&email=${encodeURIComponent(email)}`;
+	const logoUrl = `${env.NEXT_PUBLIC_BASE_URL}/brand/logo-santillana-nuba.png`;
 
 	const html = await loadEmailTemplate('recovery-password', {
 		userName,
@@ -61,7 +63,7 @@ export async function sendRecoveryEmail(email: string, userName: string): Promis
  * Envía email de bienvenida
  */
 export async function sendWelcomeEmail(email: string, userName: string): Promise<void> {
-	const logoUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/brand/logo-santillana-nuba.png`;
+	const logoUrl = `${env.NEXT_PUBLIC_BASE_URL}/brand/logo-santillana-nuba.png`;
 
 	const html = await loadEmailTemplate('welcome', {
 		userName,

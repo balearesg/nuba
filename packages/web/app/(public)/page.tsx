@@ -3,7 +3,9 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../hooks/useAuth';
 import HeroImage from '../../components/site/hero-image';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
@@ -108,6 +110,51 @@ const cardsContainerVariants = {
 
 export default function LandingPage() {
 	const [imageAnimationComplete, setImageAnimationComplete] = useState(false);
+	const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+	const router = useRouter();
+
+	// Verificar autenticación directamente
+	useEffect(() => {
+		const checkAuth = async () => {
+			try {
+				// Verificar si hay token en localStorage o cookies
+				const token = localStorage.getItem('nuba_token') || 
+					document.cookie.split(';').find(c => c.trim().startsWith('nuba_token='))?.split('=')[1];
+
+				if (token) {
+					// Intentar obtener información del usuario
+					const response = await fetch('/api/auth/me');
+					if (response.ok) {
+						const data = await response.json();
+						if (data.user) {
+							// Usuario autenticado, redirigir a dashboard
+							router.push('/dashboard');
+							return;
+						}
+					}
+				}
+			} catch (error) {
+				// Si hay error, continuar mostrando la página
+				console.error('Error checking auth:', error);
+			} finally {
+				setIsCheckingAuth(false);
+			}
+		};
+
+		checkAuth();
+	}, [router]);
+
+	// Mostrar loading mientras se verifica la autenticación
+	if (isCheckingAuth) {
+		return (
+			<div className="flex min-h-screen items-center justify-center">
+				<div className="text-center">
+					<div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" />
+					<p className="text-sm text-zinc-600 dark:text-slate-400">Cargando...</p>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<section className='relative mx-auto w-full max-w-7xl px-4'>

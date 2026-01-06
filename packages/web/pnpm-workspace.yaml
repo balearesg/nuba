@@ -1,0 +1,4 @@
+# Este proyecto es independiente del workspace raíz
+# No incluir ningún paquete para forzar instalación local
+packages: []
+

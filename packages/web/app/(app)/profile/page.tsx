@@ -38,7 +38,7 @@ export default async function ProfilePage() {
 
 	return (
 		<PageTransition>
-			<div className="pt-24 md:pt-16 space-y-6">
+			<div className="space-y-6">
 				<div className="space-y-2">
 					<div className="text-xs leading-[17px] text-zinc-400 dark:text-slate-400">
 						<span className="text-zinc-500 dark:text-slate-500">Mi Nuba</span>{' '}

@@ -5,7 +5,7 @@ import { Logo } from '../ui/logo';
 
 export default function Footer() {
 	return (
-		<footer className='relative z-10 border-t border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-900 transition-colors'>
+		<footer className='relative z-10 border-t border-zinc-100 bg-white dark:border-zinc-800 dark:bg-slate-950 transition-colors'>
 			<div className='container'>
 				{/* Contenido principal - Desktop: logo izquierda, redes/soporte derecha | Mobile: todo centrado */}
 				<div className='flex flex-col items-center gap-6 py-6 md:flex-row md:items-center md:justify-between md:py-8'>

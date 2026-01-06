@@ -1,0 +1,149 @@
+@keyframes ldio-spinner-r {
+	0%,
+	25%,
+	50%,
+	75%,
+	100% {
+		animation-timing-function: cubic-bezier(0, 1, 0, 1);
+	}
+	0% {
+		transform: scale(0.7) rotate(180deg);
+	}
+	25% {
+		transform: scale(0.7) rotate(270deg);
+	}
+	50% {
+		transform: scale(0.7) rotate(360deg);
+	}
+	75% {
+		transform: scale(0.7) rotate(450deg);
+	}
+	100% {
+		transform: scale(0.7) rotate(540deg);
+	}
+}
+
+@keyframes ldio-spinner-z {
+	0%,
+	50%,
+	100% {
+		animation-timing-function: cubic-bezier(1, 0, 0, 1);
+	}
+	0% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1);
+	}
+	100% {
+		transform: scale(0.5);
+	}
+}
+
+@keyframes ldio-spinner-p {
+	0%,
+	50%,
+	100% {
+		animation-timing-function: cubic-bezier(1, 0, 0, 1);
+	}
+	0% {
+		transform: scale(0);
+	}
+	50% {
+		transform: scale(1);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes ldio-spinner-c {
+	0%,
+	25%,
+	50%,
+	75%,
+	100% {
+		animation-timing-function: cubic-bezier(0, 1, 0, 1);
+	}
+	0% {
+		background: #00d4dd;
+	}
+	25% {
+		background: #00aeb6;
+	}
+	50% {
+		background: #4bd7dd;
+	}
+	75% {
+		background: #73e1e6;
+	}
+	100% {
+		background: #00d4dd;
+	}
+}
+
+.ldio-spinner > div {
+	animation: ldio-spinner-r 4s linear infinite;
+	transform-origin: 50% 50%;
+}
+
+.ldio-spinner > div > div {
+	width: 100%;
+	height: 100%;
+	position: absolute;
+	animation: ldio-spinner-z 1s linear infinite;
+	transform-origin: 100% 100%;
+}
+
+.ldio-spinner > div > div div {
+	position: absolute;
+	width: 50%;
+	height: 50%;
+	background: #00d4dd;
+	transform-origin: 50% 50%;
+}
+
+.ldio-spinner > div > div div:nth-child(1) {
+	left: 0;
+	top: 0;
+	animation: ldio-spinner-p 1s linear infinite, ldio-spinner-c 4s linear infinite;
+}
+
+.ldio-spinner > div > div div:nth-child(2) {
+	left: 50%;
+	top: 0;
+	animation: ldio-spinner-p 1s linear infinite, ldio-spinner-c 4s linear infinite;
+}
+
+.ldio-spinner > div > div div:nth-child(3) {
+	left: 0;
+	top: 50%;
+	animation: ldio-spinner-p 1s linear infinite, ldio-spinner-c 4s linear infinite;
+}
+
+.ldio-spinner > div > div div:nth-child(4) {
+	left: 50%;
+	top: 50%;
+	transform: scale(1);
+	animation: ldio-spinner-c 4s linear infinite;
+}
+
+.loadingio-spinner-chunk {
+	display: inline-block;
+	overflow: visible;
+	background: transparent;
+}
+
+.ldio-spinner {
+	width: 100%;
+	height: 100%;
+	position: relative;
+	transform: translateZ(0) scale(1);
+	backface-visibility: hidden;
+	transform-origin: 0 0;
+}
+
+.ldio-spinner div {
+	box-sizing: content-box;
+}
+

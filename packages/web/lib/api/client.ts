@@ -5,22 +5,114 @@
  * It includes authentication, error handling, and type-safe requests.
  */
 
-import type { IUsers } from '@balearesg/jad-shared';
-import type {
-	ICreateCodeInput,
-	ICreateCodeOutput,
-	IGetAllCodesInput,
-	IGetAllCodesOutput,
-	IGetCodeByIdOutput,
-	ICreateUserBookInput,
-	ICreateUserBookOutput,
-	IGetAllUserBooksInput,
-	IGetAllUserBooksOutput,
-	IGetUserBookByIdOutput,
-	IGetBooksQueryParams,
-	IGetBooksOutput,
-	IBook,
-} from '@nuba/shared';
+import type { IUsers, IBook, IUserBook } from '../types';
+
+// Code types
+interface ICode {
+	id: string;
+	code: string;
+	bookId: string | null;
+	userId: string | null;
+	active: boolean;
+	timeCreated: Date;
+	timeUpdated: Date;
+	[key: string]: unknown;
+}
+
+interface IGetAllCodesInput {
+	page?: number;
+	limit?: number;
+	search?: string;
+	bookId?: string;
+	userId?: string;
+	active?: boolean;
+}
+
+interface IGetAllCodesOutput {
+	success: boolean;
+	data: ICode[];
+	pagination?: {
+		page: number;
+		limit: number;
+		total: number;
+		totalPages: number;
+	};
+}
+
+interface IGetCodeByIdOutput {
+	success: boolean;
+	data: ICode;
+}
+
+interface ICreateCodeInput {
+	code: string;
+	bookId?: string;
+	userId?: string;
+	active?: boolean;
+}
+
+interface ICreateCodeOutput {
+	success: boolean;
+	data: ICode;
+}
+
+// User Book types
+interface IGetAllUserBooksInput {
+	page?: number;
+	limit?: number;
+	search?: string;
+	userId?: string;
+	bookId?: string;
+}
+
+interface IGetAllUserBooksOutput {
+	success: boolean;
+	data: IUserBook[];
+	pagination?: {
+		page: number;
+		limit: number;
+		total: number;
+		totalPages: number;
+	};
+}
+
+interface IGetUserBookByIdOutput {
+	success: boolean;
+	data: IUserBook;
+}
+
+interface ICreateUserBookInput {
+	code: string;
+	userId?: string;
+	bookId?: string;
+}
+
+interface ICreateUserBookOutput {
+	success: boolean;
+	status?: boolean;
+	data?: IUserBook;
+	message?: string;
+}
+
+// Book types
+interface IGetBooksQueryParams {
+	page?: number;
+	limit?: number;
+	search?: string;
+	seriesId?: string;
+	active?: boolean;
+}
+
+interface IGetBooksOutput {
+	success: boolean;
+	data: IBook[];
+	pagination?: {
+		page: number;
+		limit: number;
+		total: number;
+		totalPages: number;
+	};
+}
 
 // Auth types based on backend documentation
 interface IAuth {
@@ -65,7 +157,10 @@ interface IUserMeResponse {
 	token?: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://nuba-api-dev-897772267389.us-central1.run.app';
+import { env } from '@/app/env.config';
+import { customFetch } from './fetch-helper';
+
+const API_URL = env.NEXT_PUBLIC_API_URL;
 
 /**
  * Custom error class for API errors
@@ -94,24 +189,18 @@ async function handleResponse<T>(response: Response): Promise<T> {
 	console.log('[API Client] Response body:', responseText);
 	console.log('[API Client] Response URL:', response.url);
 	
-	// Handle 404 specifically - endpoint not found
-	if (response.status === 404) {
-		const errorMessage = responseText.trim() 
-			? `Endpoint not found: ${response.url}. ${responseText}`
-			: `Endpoint not found: ${response.url}. Make sure the backend is running and the endpoint exists.`;
-		
-		console.error('[API Client] 404 Error:', errorMessage);
-		throw new ApiError(
-			errorMessage,
-			404,
-			'ENDPOINT_NOT_FOUND',
-			{ url: response.url, status: 404 }
-		);
-	}
-	
 	// Handle empty responses
 	if (!responseText.trim()) {
 		if (!response.ok) {
+			// If it's a 404 with empty body, it's likely an endpoint not found
+			if (response.status === 404) {
+				throw new ApiError(
+					`Endpoint not found: ${response.url}. Make sure the backend is running and the endpoint exists.`,
+					404,
+					'ENDPOINT_NOT_FOUND',
+					{ url: response.url, status: 404 }
+				);
+			}
 			throw new ApiError(
 				`Empty response from server (${response.status} ${response.statusText})`,
 				response.status
@@ -120,10 +209,21 @@ async function handleResponse<T>(response: Response): Promise<T> {
 		throw new ApiError('Empty response from server', 500);
 	}
 	
+	// Try to parse JSON first to check if it's a valid backend error response
 	let data;
 	try {
 		data = JSON.parse(responseText);
 	} catch (e) {
+		// If it's not valid JSON and it's a 404, it's likely an endpoint not found
+		if (response.status === 404) {
+			console.error('[API Client] 404 Error - Invalid JSON:', responseText);
+			throw new ApiError(
+				`Endpoint not found: ${response.url}. ${responseText}`,
+				404,
+				'ENDPOINT_NOT_FOUND',
+				{ url: response.url, status: 404 }
+			);
+		}
 		console.error('[API Client] Failed to parse response as JSON:', e);
 		console.error('[API Client] Response text was:', responseText);
 		throw new ApiError(
@@ -133,10 +233,11 @@ async function handleResponse<T>(response: Response): Promise<T> {
 	}
 
 	// Check if response indicates an error (even if status is 200)
-	if (!response.ok || (data.success === false)) {
+	if (!response.ok || (data.success === false) || data.status === false) {
 		console.error('[API Client] Error response:', {
-			status: response.status,
+			httpStatus: response.status,
 			success: data.success,
+			status: data.status,
 			error: data.error,
 			fullData: data
 		});
@@ -217,14 +318,14 @@ async function setToken(token: string, refreshToken?: string): Promise<void> {
 		httpOnly: true,
 		path: '/',
 		sameSite: 'lax',
-		secure: process.env.NODE_ENV === 'production',
+		secure: env.isProduction,
 	});
 	if (refreshToken) {
 		jar.set('nuba_refresh_token', refreshToken, {
 			httpOnly: true,
 			path: '/',
 			sameSite: 'lax',
-			secure: process.env.NODE_ENV === 'production',
+			secure: env.isProduction,
 		});
 	}
 }
@@ -278,7 +379,7 @@ export class ApiClient {
 	 * POST /api/v1/auth/register
 	 */
 	async register(input: IRegisterInput): Promise<IAuth> {
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/register`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/register`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(input),
@@ -302,7 +403,7 @@ export class ApiClient {
 			input: { ...input, password: '***' } 
 		});
 		
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/login`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/login`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(input),
@@ -331,7 +432,7 @@ export class ApiClient {
 	 */
 	async getMe(): Promise<IUserMeResponse> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/user/me`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/user/me`, {
 			headers,
 		});
 
@@ -344,7 +445,7 @@ export class ApiClient {
 	 * POST /api/v1/auth/refresh
 	 */
 	async refreshToken(refreshToken: string): Promise<{ token: string; refreshToken: string }> {
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/refresh`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ refreshToken }),
@@ -363,7 +464,7 @@ export class ApiClient {
 	 * POST /api/v1/auth/forgot-password
 	 */
 	async forgotPassword(input: IForgotPasswordInput): Promise<{ success: boolean; message: string }> {
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/forgot-password`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/forgot-password`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(input),
@@ -377,7 +478,7 @@ export class ApiClient {
 	 * POST /api/v1/auth/reset-password
 	 */
 	async resetPassword(input: IResetPasswordInput): Promise<{ success: boolean; message: string }> {
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/reset-password`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/reset-password`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(input),
@@ -392,7 +493,7 @@ export class ApiClient {
 	 */
 	async changePassword(input: IChangePasswordInput): Promise<{ success: boolean; message: string }> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/auth/change-password`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/auth/change-password`, {
 			method: 'POST',
 			headers,
 			body: JSON.stringify(input),
@@ -417,7 +518,7 @@ export class ApiClient {
 	async getAllCodes(input?: IGetAllCodesInput): Promise<IGetAllCodesOutput> {
 		const headers = await getAuthHeaders();
 		const queryString = input ? `?${buildQueryParams(input as Record<string, unknown>)}` : '';
-		const response = await fetch(`${this.baseUrl}/api/v1/codes${queryString}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/codes${queryString}`, {
 			headers,
 		});
 
@@ -430,7 +531,7 @@ export class ApiClient {
 	 */
 	async getCodeById(id: string): Promise<IGetCodeByIdOutput> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/codes/${id}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/codes/${id}`, {
 			headers,
 		});
 
@@ -443,7 +544,7 @@ export class ApiClient {
 	 */
 	async createCode(input: ICreateCodeInput): Promise<ICreateCodeOutput> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/codes`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/codes`, {
 			method: 'POST',
 			headers,
 			body: JSON.stringify(input),
@@ -461,7 +562,7 @@ export class ApiClient {
 	async getAllUserBooks(input?: IGetAllUserBooksInput): Promise<IGetAllUserBooksOutput> {
 		const headers = await getAuthHeaders();
 		const queryString = input ? `?${buildQueryParams(input as Record<string, unknown>)}` : '';
-		const response = await fetch(`${this.baseUrl}/api/v1/user-books${queryString}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/user-books${queryString}`, {
 			headers,
 		});
 
@@ -474,7 +575,7 @@ export class ApiClient {
 	 */
 	async getUserBookById(id: string): Promise<IGetUserBookByIdOutput> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/user-books/${id}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/user-books/${id}`, {
 			headers,
 		});
 
@@ -487,7 +588,7 @@ export class ApiClient {
 	 */
 	async createUserBook(input: ICreateUserBookInput): Promise<ICreateUserBookOutput> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/user-books`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/user-books`, {
 			method: 'POST',
 			headers,
 			body: JSON.stringify(input),
@@ -505,7 +606,7 @@ export class ApiClient {
 	async getAllBooks(input?: IGetBooksQueryParams): Promise<IGetBooksOutput> {
 		const headers = await getAuthHeaders();
 		const queryString = input ? `?${buildQueryParams(input as Record<string, unknown>)}` : '';
-		const response = await fetch(`${this.baseUrl}/api/v1/books${queryString}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/books${queryString}`, {
 			headers,
 		});
 
@@ -518,7 +619,7 @@ export class ApiClient {
 	 */
 	async getBookById(id: string): Promise<{ status: boolean; data: IBook }> {
 		const headers = await getAuthHeaders();
-		const response = await fetch(`${this.baseUrl}/api/v1/books/${id}`, {
+		const response = await customFetch(`${this.baseUrl}/api/v1/books/${id}`, {
 			headers,
 		});
 

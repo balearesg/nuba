@@ -1,0 +1,36 @@
+{
+	"projects": {
+		"default": "sipec-dev-b11d4"
+	},
+	"targets": {
+		"sipec-dev-b11d4": {
+			"hosting": {
+				"deploy/web-dev": [
+					"sipec-dev-b11d4"
+				]
+			}
+		},
+		"sipec-app-dev": {
+			"hosting": {
+				"deploy/web-app-dev": [
+					"sipec-app-dev"
+				]
+			}
+		},
+		"sipec-stag": {
+			"hosting": {
+				"deploy/web-qa": [
+					"sipec-stag"
+				]
+			}
+		},
+		"sipec-prod": {
+			"hosting": {
+				"deploy/web-prod": [
+					"sipec-prod"
+				]
+			}
+		}
+	},
+	"etags": {}
+}

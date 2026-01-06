@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import { useUserBook } from '../../../../../../hooks/useUserBook';
 import { useState, useEffect } from 'react';
+import Spinner from '../../../../../../components/ui/spinner';
 import type { Chapter, DigitalContent } from '../../../../../../lib/types';
 
 export default function ContentViewerPage() {
@@ -12,12 +13,12 @@ export default function ContentViewerPage() {
 	// Validar que tengamos los parámetros necesarios
 	if (!id || !contentId) {
 		return (
-			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-slate-950'>
 				<div className='text-center'>
-					<h1 className='text-xl font-bold text-zinc-900 mb-2'>
+					<h1 className='text-xl font-bold text-zinc-900 dark:text-slate-100 mb-2'>
 						Parámetros inválidos
 					</h1>
-					<p className='text-zinc-600'>
+					<p className='text-zinc-600 dark:text-slate-400'>
 						No se pudo obtener el ID del libro o del contenido.
 					</p>
 				</div>
@@ -132,20 +133,22 @@ export default function ContentViewerPage() {
 
 	if (bookLoading || loading) {
 		return (
-			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
-				<p className='text-zinc-600'>Cargando contenido...</p>
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-slate-950'>
+				<div className="flex flex-col items-center justify-center">
+					<Spinner size="lg" />
+				</div>
 			</div>
 		);
 	}
 
 	if (!content || !contentType) {
 		return (
-			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-slate-950'>
 				<div className='text-center'>
-					<h1 className='text-xl font-bold text-zinc-900 mb-2'>
+					<h1 className='text-xl font-bold text-zinc-900 dark:text-slate-100 mb-2'>
 						Contenido no encontrado
 					</h1>
-					<p className='text-zinc-600'>
+					<p className='text-zinc-600 dark:text-slate-400'>
 						El contenido solicitado no está disponible.
 					</p>
 				</div>
@@ -176,12 +179,12 @@ export default function ContentViewerPage() {
 	// Si no tiene URL válida, mostrar mensaje
 	if (!content.url || content.url === '#') {
 		return (
-			<div className='flex min-h-screen items-center justify-center bg-zinc-50'>
+			<div className='flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-slate-950'>
 				<div className='text-center'>
-					<h1 className='text-xl font-bold text-zinc-900 mb-2'>
+					<h1 className='text-xl font-bold text-zinc-900 dark:text-slate-100 mb-2'>
 						{content.title}
 					</h1>
-					<p className='text-zinc-600'>
+					<p className='text-zinc-600 dark:text-slate-400'>
 						El contenido aún no está disponible.
 					</p>
 				</div>
@@ -190,29 +193,29 @@ export default function ContentViewerPage() {
 	}
 
 	return (
-		<div className='flex min-h-screen flex-col bg-zinc-50'>
-			<header className='border-b border-zinc-200 bg-white px-4 py-3'>
-				<h1 className='text-lg font-semibold text-zinc-900'>
+		<div className='flex min-h-screen flex-col bg-zinc-50 dark:bg-slate-950'>
+			<header className='border-b border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[rgb(28_30_40/0.8)] px-4 py-3'>
+				<h1 className='text-lg font-semibold text-zinc-900 dark:text-slate-100'>
 					{content.title}
 				</h1>
 				{contentType === 'digital' &&
 					(content as DigitalContent).description && (
-						<p className='mt-1 text-sm text-zinc-600'>
+						<p className='mt-1 text-sm text-zinc-600 dark:text-slate-400'>
 							{(content as DigitalContent).description}
 						</p>
 					)}
 			</header>
 			<main className='flex-1 overflow-hidden'>
 				{isPDF ? (
-					<div className='flex h-full flex-col items-center justify-center bg-zinc-100 p-8'>
-						<div className='w-full max-w-4xl rounded-lg bg-white p-6 shadow-lg'>
-							<h2 className='mb-4 text-lg font-semibold text-zinc-900'>
+					<div className='flex h-full flex-col items-center justify-center bg-zinc-100 dark:bg-slate-800 p-8'>
+						<div className='w-full max-w-4xl rounded-lg bg-white dark:bg-[rgb(28_30_40/0.8)] p-6 shadow-lg'>
+							<h2 className='mb-4 text-lg font-semibold text-zinc-900 dark:text-slate-100'>
 								{content.title}
 							</h2>
 							<div className='mb-4'>
 								<iframe
 									src={`${content.url}#toolbar=0`}
-									className='h-[600px] w-full border border-zinc-200 rounded-lg'
+									className='h-[600px] w-full border border-zinc-200 dark:border-zinc-700 rounded-lg'
 									title={content.title}
 									allow='fullscreen'
 								/>
@@ -231,7 +234,7 @@ export default function ContentViewerPage() {
 						</div>
 					</div>
 				) : isVideo ? (
-					<div className='flex h-full items-center justify-center bg-black'>
+					<div className='flex h-full items-center justify-center bg-slate-950'>
 						<video
 							src={content.url}
 							controls
@@ -242,9 +245,9 @@ export default function ContentViewerPage() {
 						</video>
 					</div>
 				) : isAudio ? (
-					<div className='flex h-full items-center justify-center bg-zinc-100 p-8'>
-						<div className='w-full max-w-2xl rounded-lg bg-white p-6 shadow-lg'>
-							<h2 className='mb-4 text-lg font-semibold text-zinc-900'>
+					<div className='flex h-full items-center justify-center bg-zinc-100 dark:bg-slate-800 p-8'>
+						<div className='w-full max-w-2xl rounded-lg bg-white dark:bg-[rgb(28_30_40/0.8)] p-6 shadow-lg'>
+							<h2 className='mb-4 text-lg font-semibold text-zinc-900 dark:text-slate-100'>
 								{content.title}
 							</h2>
 							<audio

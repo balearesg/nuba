@@ -1,13 +1,11 @@
 /**
- * Browser-side Auth API Client
- * 
- * This module provides functions for authentication from client components.
- * It makes requests to Next.js API routes which then proxy to the backend.
+ * Browser API client for authentication
+ * Makes requests to Next.js API routes which proxy to the backend
  */
 
-import type { IUsers } from '@balearesg/jad-shared';
+import type { IUsers } from '../types';
 
-// Types for auth API
+// Types
 export interface LoginInput {
 	email: string;
 	password: string;
@@ -27,6 +25,7 @@ export interface AuthResponse {
 	user: IUsers;
 	token: string;
 	refreshToken?: string;
+	success?: boolean;
 }
 
 export interface UserMeResponse {
@@ -36,144 +35,129 @@ export interface UserMeResponse {
 	token?: string;
 }
 
+export interface ResetPasswordInput {
+	token: string;
+	password: string;
+}
+
 /**
- * Custom error class for API errors
+ * Get token from localStorage
  */
-class ApiError extends Error {
-	constructor(
-		message: string,
-		public statusCode: number,
-		public code?: string,
-		public details?: unknown
-	) {
-		super(message);
-		this.name = 'ApiError';
+function getToken(): string | null {
+	if (typeof window === 'undefined') return null;
+	return localStorage.getItem('nuba_token');
+}
+
+/**
+ * Set token in localStorage
+ */
+function setToken(token: string, refreshToken?: string): void {
+	if (typeof window === 'undefined') return;
+	localStorage.setItem('nuba_token', token);
+	if (refreshToken) {
+		localStorage.setItem('nuba_refresh_token', refreshToken);
 	}
 }
 
 /**
- * Handle API response and throw errors if needed
+ * Clear tokens from localStorage
  */
-async function handleResponse<T>(response: Response): Promise<T> {
-	const responseText = await response.text();
-	
-	if (!responseText.trim()) {
-		if (!response.ok) {
-			throw new ApiError(
-				`Empty response from server (${response.status} ${response.statusText})`,
-				response.status
-			);
-		}
-		throw new ApiError('Empty response from server', 500);
-	}
-	
-	let data;
-	try {
-		data = JSON.parse(responseText);
-	} catch (e) {
-		throw new ApiError(
-			`Invalid JSON response from server: ${responseText.substring(0, 100)}`,
-			response.status
-		);
+function clearToken(): void {
+	if (typeof window === 'undefined') return;
+	localStorage.removeItem('nuba_token');
+	localStorage.removeItem('nuba_refresh_token');
+}
+
+/**
+ * Make API request to Next.js API route
+ */
+async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+	const token = getToken();
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+		...(options.headers as Record<string, string> || {}),
+	};
+
+	if (token) {
+		headers['Authorization'] = `Bearer ${token}`;
 	}
 
-	// Check if response indicates an error
-	if (!response.ok || (data.success === false)) {
-		if (data.error) {
-			const errorMessage = data.error.message || 'Request failed';
-			throw new ApiError(
-				errorMessage,
-				data.error.statusCode || response.status,
-				data.error.code || 'UNKNOWN_ERROR',
-				data.error.details
-			);
-		}
-		
-		throw new ApiError(
-			data.message || 'Request failed',
-			response.status,
-			data.code || 'UNKNOWN_ERROR',
-			data.details
-		);
+	const response = await fetch(endpoint, {
+		...options,
+		headers,
+	});
+
+	if (!response.ok) {
+		const errorData = await response.json().catch(() => ({}));
+		const error = new Error(errorData.error?.message || errorData.message || 'Error en la solicitud');
+		(error as any).statusCode = response.status;
+		(error as any).code = errorData.error?.code || errorData.code;
+		throw error;
 	}
 
-	// Return data or data.data depending on response structure
-	return (data.data !== undefined ? data.data : data) as T;
+	const data = await response.json();
+	return data.data || data;
 }
 
 /**
  * Login user
- * POST /api/auth/login
  */
 export async function login(input: LoginInput): Promise<AuthResponse> {
-	const response = await fetch('/api/auth/login', {
+	const response = await apiRequest<AuthResponse>('/api/auth/login', {
 		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
 		body: JSON.stringify(input),
-		credentials: 'include', // Include cookies
 	});
 
-	const data = await handleResponse<AuthResponse>(response);
-	return data;
+	if (response.token) {
+		setToken(response.token, response.refreshToken);
+	}
+
+	return response;
 }
 
 /**
  * Register new user
- * POST /api/auth/register
  */
 export async function register(input: RegisterInput): Promise<AuthResponse> {
-	const response = await fetch('/api/auth/register', {
+	const response = await apiRequest<AuthResponse>('/api/auth/register', {
 		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
 		body: JSON.stringify(input),
-		credentials: 'include', // Include cookies
 	});
 
-	const data = await handleResponse<AuthResponse>(response);
-	return data;
+	if (response.token) {
+		setToken(response.token, response.refreshToken);
+	}
+
+	return response;
 }
 
 /**
  * Get current user info
- * GET /api/auth/me
  */
 export async function getUserMe(): Promise<UserMeResponse> {
-	const response = await fetch('/api/auth/me', {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		credentials: 'include', // Include cookies
-	});
+	return apiRequest<UserMeResponse>('/api/auth/me');
+}
 
-	const data = await handleResponse<UserMeResponse>(response);
-	return data;
+/**
+ * Reset password
+ */
+export async function resetPassword(input: ResetPasswordInput): Promise<{ success: boolean; message?: string }> {
+	return apiRequest<{ success: boolean; message?: string }>('/api/auth/reset-password', {
+		method: 'POST',
+		body: JSON.stringify(input),
+	});
 }
 
 /**
  * Logout user
- * POST /api/auth/logout
  */
 export async function logout(): Promise<void> {
-	const response = await fetch('/api/auth/logout', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		credentials: 'include', // Include cookies
-	});
-
-	if (!response.ok) {
-		const error = await response.json().catch(() => ({}));
-		throw new ApiError(
-			error.error?.message || 'Logout failed',
-			response.status,
-			error.error?.code
-		);
+	try {
+		await apiRequest('/api/auth/logout', {
+			method: 'POST',
+		});
+	} finally {
+		clearToken();
 	}
 }
 

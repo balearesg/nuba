@@ -49,7 +49,7 @@ export default function RootLayout({
 			className={`${inter.variable} ${poppins.variable} ${montserrat.variable}`}
 			suppressHydrationWarning
 		>
-			<body className='min-h-screen bg-[#f7faf9] dark:bg-[#0f1419] text-zinc-900 dark:text-slate-100 antialiased transition-colors'>
+			<body className='min-h-screen bg-[#f7faf9] dark:bg-slate-900 text-zinc-900 dark:text-slate-100 antialiased transition-colors'>
 				<ThemeProvider>
 					<ParallaxBackground />
 					{children}
