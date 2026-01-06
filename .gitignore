@@ -73,5 +73,6 @@ temp/
 
 # Project-specific
 packages/backend/secrets/*
+.npmrc
 
 
